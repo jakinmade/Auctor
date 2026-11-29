@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101f30"><meta name="description" content="Auctor — the authority engine for AI agents.">
+<title>Auctor — Authority Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+<a class="brand" href="/"><span class="brand-mark">A</span><span>AUCTOR<small>AUTHORITY ENGINE</small></span></a>
+<div class="side-label">WORKSPACE</div><nav aria-label="Main navigation">
+<a class="nav-item active" href="#overview"><span class="nav-icon">◫</span> Overview</a>
+<a class="nav-item" href="#agents"><span class="nav-icon">◇</span> Agents & authority</a>
+<a class="nav-item" href="#controls"><span class="nav-icon">≡</span> Rules & controls</a>
+<a class="nav-item" href="#decisions"><span class="nav-icon">↗</span> Decisions</a>
+</nav><div class="sidebar-bottom"><div class="status-dot"></div><div><strong>Demo environment</strong><small>Synthetic data only</small></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="crumb">Workspace <span>/</span> Financial services</div><div class="top-actions"><span class="env-pill"><i></i> DEMO</span><div class="avatar">NA</div></div></header>
+<section class="page-head" id="overview"><div><div class="eyebrow">AUTHORITY & EXPOSURE CONTROL</div><h1>Good evening.</h1><p class="intro">See what your agents are authorised to do, what they could commit, and where a decision needs attention.</p></div><div class="head-meta"><span class="pulse"></span> Engine available <span class="meta-divider">|</span> <span id="updated-at">Loading</span></div></section>
+<div class="demo-banner"><span class="banner-icon">i</span><div><strong>Demonstration workspace</strong><span>All agents, mandates, suppliers and amounts are synthetic. No live financial data or payment systems are connected.</span></div></div>
+<section class="metric-grid" aria-label="Overview metrics">
+<article class="metric-card"><div class="metric-label">REGISTERED AGENTS <span class="metric-glyph">◇</span></div><div class="metric-value" id="agent-count">—</div><div class="metric-foot"><span class="positive">2 active</span> · 1 revoked</div></article>
+<article class="metric-card"><div class="metric-label">SUPPLIER EXPOSURE <span class="metric-glyph">↗</span></div><div class="metric-value" id="total-exposure">—</div><div class="metric-foot">Across the displayed supplier scopes</div></article>
+<article class="metric-card"><div class="metric-label">ACTIVE CONTROLS <span class="metric-glyph">≡</span></div><div class="metric-value" id="rule-count">—</div><div class="metric-foot">Approved demo rules</div></article>
+<article class="metric-card"><div class="metric-label">DECISIONS RECORDED <span class="metric-glyph">⌁</span></div><div class="metric-value" id="decision-count">0</div><div class="metric-foot">Simulation history in this workspace</div></article>
+</section>
+<section class="content-grid">
+<article class="panel exposure-panel"><div class="panel-head"><div><div class="eyebrow">CROSS-AGENT VIEW</div><h2>Supplier exposure</h2></div><span class="quiet-tag">GBP · 30-day view</span></div><p class="panel-copy">Commitments are considered together, not agent by agent.</p><div id="exposure-list" class="exposure-list"><div class="skeleton"></div></div></article>
+<article class="panel authority-panel" id="agents"><div class="panel-head"><div><div class="eyebrow">DELEGATED AUTHORITY</div><h2>Agents</h2></div><a class="text-link" href="#agents">View all <span>→</span></a></div><div id="agent-list" class="agent-list"><div class="skeleton"></div></div></article>
+</section>
+<section class="panel simulator" id="controls"><div class="panel-head"><div><div class="eyebrow">TRY THE ENGINE</div><h2>Assess a proposed action</h2></div><span class="quiet-tag">Simulation only</span></div><p class="panel-copy">Change the agent, supplier and amount. Auctor checks the mandate and combined supplier exposure before returning a decision.</p>
+<form id="simulation-form"><div class="form-grid">
+<label>Agent<select id="agent-select" required></select></label><label>Supplier<select id="supplier-select" required></select></label>
+<label>Proposed amount<div class="money-input"><span>£</span><input id="amount" type="number" min="0.01" step="0.01" value="1800.00" required></div></label>
+<div class="form-action"><button id="assess-button" type="submit">Assess action <span>→</span></button></div>
+</div></form><div class="result-wrap" id="result-wrap" hidden aria-live="polite"></div>
+<div class="rule-note"><span class="rule-note-icon">✓</span><span>Rules are explicit and deterministic. No language model makes the authorisation decision.</span></div></section>
+<section class="panel decisions-panel" id="decisions"><div class="panel-head"><div><div class="eyebrow">AUDIT TRAIL</div><h2>Recent decisions</h2></div><span class="quiet-tag">Latest 8</span></div>
+<div class="table-wrap"><table><thead><tr><th>TIME</th><th>AGENT</th><th>SUPPLIER</th><th>AMOUNT</th><th>DECISION</th><th>REASON</th></tr></thead><tbody id="decision-table"><tr><td colspan="6" class="empty">No decisions yet. Assess an action to begin.</td></tr></tbody></table></div></section>
+<footer><span>AUCTOR <b>·</b> Authority Engine for AI Agents</span><span>Independent authority. Intelligent control. Verifiable action.</span></footer>
+</main></div><script src="/assets/app.js" defer></script></body></html>
