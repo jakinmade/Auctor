@@ -121,3 +121,23 @@ $("assurance-form").addEventListener("submit",async event=>{
 });
 
 loadAssuranceProfiles();
+
+
+$("inspect-snapshot-button").addEventListener("click",async()=>{
+  const button=$("inspect-snapshot-button");
+  const file=$("snapshot-file").files[0];
+  if(!file){alert("Choose a JSON snapshot first.");return;}
+  button.disabled=true;button.textContent="Inspecting…";
+  try{
+    const raw=await file.text();
+    const snapshot=JSON.parse(raw);
+    const report=await api("/api/v1/assurance/inspect",{method:"POST",body:JSON.stringify(snapshot)});
+    renderAssuranceReport(report);
+    $("assurance-result").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(error){
+    const wrap=$("assurance-result");wrap.hidden=false;wrap.className="assurance-result result-wrap hold";
+    wrap.textContent=error instanceof SyntaxError?"The selected file is not valid JSON.":error.message;
+  }finally{
+    button.disabled=false;button.innerHTML='Inspect snapshot <span>→</span>';
+  }
+});
