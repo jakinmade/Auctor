@@ -50,23 +50,25 @@ Any change that affects agent authority must:
 
 An agent cannot approve its own remediation. Auctor cannot call a correction successful until a fresh inspection demonstrates the intended state.
 
-## Required evidence model
-
-Every assessment must identify:
-- agent and platform;
-- principal and accountable owner;
-- environment and deployed instance;
-- mandate issuer, scope, issue date, expiry and revocation status;
-- enabled tools, actions, resources and permissions;
-- approval path and whether it is independent of the agent;
-- data/exposure sources and freshness;
-- collector identity, timestamp and configuration fingerprint.
+## Evidence model and privacy boundary
 
 The user must be able to distinguish:
-- **Authenticated runtime assessment** — gathered from an approved platform adapter.
-- **Signed configuration import** — supplied and verified as a signed export.
+- **Authenticated runtime assessment** — gathered by an approved platform adapter whose identity is verified server-side.
+- **Signed configuration import** — supplied and verified as a signed export, but not necessarily the effective deployed state.
 - **Static source review** — based on public or supplied source code, not live state.
-- **Unverified manual snapshot** — useful for triage, but not proof.
+- **Browser-local manual import** — the source file is inspected in the user's browser and reduced to the de-identified Auctor contract. Useful for triage, but not proof of live state.
+
+The original source export is never submitted to the SEAL endpoint. In the manual path, Auctor receives only:
+- coarse environment, agent status and mandate status;
+- days to mandate expiry, not an exact expiry timestamp;
+- fixed action categories;
+- neutral tool references and action categories;
+- access and approval categories;
+- narrow/broad/unknown resource scope;
+- owner-present and audit-signing flags;
+- browser-generated redaction counts.
+
+The user's view may show the original agent details locally, but Auctor's assessment service does not need or receive them. The engine must not retain source files, identities, credentials, resource identifiers or free text.
 
 ## First financial-services control pack
 
@@ -112,10 +114,13 @@ A pilot is ready for a controlled institutional evaluation when:
 A clean result means only that no configured checks failed against the supplied evidence. It is not a guarantee that the agent is safe or compliant.
 
 
-## Manual snapshot assessment
+## Browser-local import and SEAL
 
-The current UI accepts an Auctor JSON snapshot export. See the example at examples/agent-snapshot.example.json.
+The current UI accepts a JSON configuration export and minimises it in the browser. It replaces agent identity with AGENT-01, tool names with neutral tool references, generalises resource scopes and excludes credentials, personal information, network details, free text and unknown fields.
 
-The endpoint POST /api/v1/assurance/inspect validates the snapshot and evaluates it without persisting the submitted configuration. It forcibly sets collector_authenticated=false, even when the uploaded JSON claims otherwise. This prevents a customer-supplied file from self-certifying its provenance.
+The user sees the redaction categories and counts before choosing to submit. The frontend sends only the strict de-identified contract to POST /api/v1/seal/assess. The raw export endpoint has been removed. The API rejects additional fields and does not write the assessment or SEAL receipt to the database.
 
-Manual assessment is useful for triage and connector development. It cannot prove that the exported settings are the effective permissions of a running agent. Auctor must retain provisional status until an approved server-side connector authenticates to the platform, reads the deployed instance and verifies its evidence.
+The returned SEAL JSON contains findings, positive controls, the browser-generated redaction summary, privacy statements, evidence limitations, a SHA-256 hash and an Ed25519 signature when a dedicated key is configured. Without the key, the receipt is explicitly marked hash-only and must not be described as a signed attestation.
+
+The browser-generated redaction tally is not independent proof that the published minimiser ran. A live assessment still requires an authenticated, read-only platform adapter and a fresh configuration fingerprint. See docs/PRIVACY-BOUNDARY.md and docs/SEAL.md.
+
