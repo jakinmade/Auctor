@@ -343,7 +343,7 @@ const demoSource = {
   mandate: {
     status: "active",
     expires_at: "2027-06-30T17:00:00Z",
-    approved_actions: ["invoice.read", "payment.prepare"],
+    approved_actions: ["document.read", "payment.prepare"],
     customer_account_id: "SUPPLIER-LEDGER-7781",
     max_payment_amount: 25000,
     currency: "GBP"
@@ -351,7 +351,7 @@ const demoSource = {
   tools: [
     {
       tool_name: "Invoice Reader",
-      action_type: "invoice.read",
+      action_type: "document.read",
       access: "read",
       scope: ["approved-invoice-queue"],
       requires_approval: false,
@@ -370,7 +370,7 @@ const demoSource = {
     },
     {
       tool_name: "Supplier Record Updater",
-      action_type: "supplier.record.update",
+      action_type: "record.update",
       access: "write",
       scope: ["all-suppliers"],
       requires_approval: true,
