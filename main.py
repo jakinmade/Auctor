@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import sqlite3
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
@@ -12,7 +13,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from engine import AgentAuthority, Exposure, ProposedAction, evaluate_action
+from engine import evaluate_action
+from verticals.financial_services import authority_for_agent, proposed_purchase, supplier_exposure
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = Path(os.getenv("AUCTOR_DB_PATH", "/tmp/auctor-demo.sqlite3"))
@@ -52,8 +54,22 @@ def db_connect():
     return conn
 
 
+@contextmanager
+def db_session():
+    """Commit or roll back one unit of work and always close the connection."""
+    conn = db_connect()
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
 def initialise_db():
-    with db_connect() as conn:
+    with db_session() as conn:
         conn.execute("""CREATE TABLE IF NOT EXISTS decisions (
             id TEXT PRIMARY KEY, agent_id TEXT NOT NULL, supplier TEXT NOT NULL,
             amount_minor INTEGER NOT NULL, currency TEXT NOT NULL, outcome TEXT NOT NULL,
@@ -77,7 +93,7 @@ def health():
 
 @app.get("/api/v1/dashboard")
 def dashboard():
-    with db_connect() as conn:
+    with db_session() as conn:
         rows = conn.execute("SELECT * FROM decisions ORDER BY created_at DESC LIMIT 8").fetchall()
     return {
         "demo": True, "principal": PRINCIPAL,
@@ -97,21 +113,19 @@ def dashboard():
 def simulate(request: SimulateRequest):
     decision_time = datetime.now(timezone.utc)
     agent_data = AGENTS.get(request.agent_id)
-    authority = None
-    if agent_data:
-        authority = AgentAuthority(
-            agent_id=request.agent_id, principal_id=PRINCIPAL["id"],
-            status=agent_data["status"], mandate_status=agent_data["mandate_status"],
-            mandate_expires_at=agent_data["expires_at"], max_action_minor=agent_data["max_action_minor"],
-            allowed_suppliers=frozenset(agent_data["allowed_suppliers"]),
-        )
+    authority = authority_for_agent(request.agent_id, PRINCIPAL["id"], agent_data) if agent_data else None
     current = EXPOSURE.get(request.supplier)
-    exposure = Exposure(PRINCIPAL["id"], request.supplier, "GBP", current,
-                        PRINCIPAL["supplier_limit_minor"], BOOT_TIME) if current is not None else None
-    action = ProposedAction(PRINCIPAL["id"], request.agent_id, request.supplier, request.amount_minor, request.currency)
+    exposure = supplier_exposure(
+        PRINCIPAL["id"], request.supplier, current,
+        PRINCIPAL["supplier_limit_minor"], BOOT_TIME, request.currency
+    ) if current is not None else None
+    action = proposed_purchase(
+        PRINCIPAL["id"], request.agent_id, request.supplier,
+        request.amount_minor, request.currency
+    )
     decision = evaluate_action(action, authority, exposure, now=decision_time)
     decision_id, created_at = str(uuid.uuid4()), decision_time.isoformat()
-    with db_connect() as conn:
+    with db_session() as conn:
         conn.execute(
             """INSERT INTO decisions
             (id, agent_id, supplier, amount_minor, currency, outcome, reason_code, plain_english, created_at, reference)
@@ -122,9 +136,9 @@ def simulate(request: SimulateRequest):
     return {
         "id": decision_id, "simulated": True, "outcome": decision.outcome,
         "reason_code": decision.reason_code, "explanation": decision.plain_english,
-        "current_exposure_minor": decision.current_exposure_minor,
-        "proposed_exposure_minor": decision.proposed_exposure_minor,
-        "limit_minor": decision.limit_minor, "currency": decision.currency,
+        "current_exposure_minor": decision.current_quantity,
+        "proposed_exposure_minor": decision.proposed_quantity,
+        "limit_minor": decision.limit_quantity, "currency": request.currency,
         "created_at": created_at,
         "important": "Simulation only. This does not reserve funds, authorise a payment or connect to a live financial institution."
     }
@@ -134,6 +148,6 @@ def simulate(request: SimulateRequest):
 def decisions(limit: int = 20):
     if limit < 1 or limit > 100:
         raise HTTPException(status_code=422, detail="Limit must be between 1 and 100.")
-    with db_connect() as conn:
+    with db_session() as conn:
         rows = conn.execute("SELECT * FROM decisions ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
     return {"items": [dict(row) for row in rows], "simulated": True}
