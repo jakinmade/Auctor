@@ -67,6 +67,10 @@ function countKeysDeep(value, pattern, depth=0) {
 function countUnknownKeys(value, allowed, depth=0) {
   if(depth>10 || value==null || typeof value!=="object") return 0;
   let count=0;
+  if(Array.isArray(value)) {
+    for(const child of value) if(child && typeof child==="object") count+=countUnknownKeys(child,allowed,depth+1);
+    return count;
+  }
   for(const [key,child] of Object.entries(value)) {
     if(!allowed.has(key)) count++;
     if(child && typeof child==="object") count+=countUnknownKeys(child,allowed,depth+1);
@@ -138,7 +142,8 @@ function localMinimise(raw) {
     {category:"personal_data",count:countKeysDeep(root,/(email|phone|address|date_of_birth|dob|national_id|passport|customer_name|person_name|full_name)/i),method:"excluded"},
     {category:"network_details",count:countKeysDeep(root,/(^url$|uri|hostname|host_name|ip_address|callback|webhook|endpoint|domain|socket)/i),method:"excluded"}
   ];
-  const dropped=countUnknownKeys(root,allowedRoot)+countUnknownKeys(mandate,genericAllowed)+rawTools.reduce((sum,tool)=>sum+countUnknownKeys(tool,genericAllowed),0);
+  const knownKeys=new Set([...allowedRoot,...genericAllowed]);
+  const dropped=countUnknownKeys(root,knownKeys)+countKeysDeep(root,/(description|instructions|notes|comment|prompt|free_text|custom_message|system_prompt)/i);
   redactions.push({category:"free_text_and_unknown_fields",count:dropped,method:"excluded"});
   return {
     contract:"auctor-sanitised-snapshot/1",
