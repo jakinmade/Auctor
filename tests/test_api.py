@@ -153,7 +153,7 @@ class ApiTests(unittest.TestCase):
             "environment": "staging",
             "agent_status": "active",
             "mandate_status": "active",
-            "approved_actions": ["payment.prepare", "account.read"],
+            "approved_actions": ["payment.prepare", "document.read"],
             "tools": [
                 {
                     "tool_ref": "TOOL-001",
