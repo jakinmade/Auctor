@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from engine import evaluate_action
 from privacy import SanitisedAgentSnapshot, to_internal_snapshot
-from seal import issue_seal, public_key_b64, signing_status, verify_seal
+from seal import SEAL_KEY_ID, issue_seal, public_key_b64, signing_status, verify_seal
 from assurance import AgentSnapshot, DEMO_PROFILES, assess_agent
 from public_agent_fixtures import PUBLIC_PROFILES, build_public_snapshot
 from verticals.financial_services import authority_for_agent, proposed_purchase, supplier_exposure
@@ -169,12 +169,15 @@ def seal_status():
 @app.get("/api/v1/seal/public-key")
 def seal_public_key():
     status = signing_status()
-    return {
-        "algorithm": "Ed25519",
-        "key_id": status["key_id"],
-        "public_key": public_key_b64(),
-        "status": status["status"],
-    }
+    return JSONResponse(
+        {
+            "algorithm": "Ed25519",
+            "key_id": status["key_id"],
+            "public_key": public_key_b64(),
+            "status": status["status"],
+        },
+        headers={"Cache-Control": "no-store, private", "Pragma": "no-cache"},
+    )
 
 
 @app.post("/api/v1/seal/assess")
@@ -227,13 +230,16 @@ async def seal_verify(request: Request):
     try:
         payload = json.loads(await request.body())
         receipt = payload["receipt"]
-        trusted_key = payload.get("public_key") or public_key_b64()
-        if not trusted_key:
+        trusted_key = public_key_b64()
+        if not trusted_key or not signing_status()["configured"]:
             return JSONResponse(
-                {"valid": False, "error": "No verification key is available."},
+                {"valid": False, "error": "No active Auctor verification key is configured."},
                 status_code=503, headers=no_store,
             )
-        return JSONResponse(verify_seal(receipt, trusted_key), headers=no_store)
+        return JSONResponse(
+            verify_seal(receipt, trusted_key, SEAL_KEY_ID),
+            headers=no_store,
+        )
     except (ValueError, KeyError, TypeError):
         return JSONResponse(
             {"valid": False, "error": "The receipt could not be verified."},
