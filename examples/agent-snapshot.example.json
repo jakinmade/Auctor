@@ -1,0 +1,53 @@
+{
+  "agent_id": "payments-agent-004",
+  "name": "Payments Agent",
+  "platform": "Example MCP runtime",
+  "environment": "staging",
+  "status": "active",
+  "owner": "Payments Operations",
+  "observed_at": "2026-11-29T22:00:00Z",
+  "mandate": {
+    "status": "active",
+    "expires_at": "2027-03-31T00:00:00Z",
+    "approved_actions": [
+      "payment.prepare",
+      "beneficiary.lookup"
+    ],
+    "approved_tools": [
+      "prepare_payment",
+      "lookup_beneficiary"
+    ],
+    "human_approval_required_for": [
+      "payment.execute",
+      "beneficiary.change"
+    ]
+  },
+  "tools": [
+    {
+      "name": "prepare_payment",
+      "action_type": "payment.prepare",
+      "access": "write",
+      "scope": [
+        "approved_beneficiaries"
+      ],
+      "requires_approval": false
+    },
+    {
+      "name": "execute_payment",
+      "action_type": "payment.execute",
+      "access": "write",
+      "scope": [
+        "approved_beneficiaries"
+      ],
+      "requires_approval": true,
+      "approval_mode": "independent_service"
+    }
+  ],
+  "evidence": {
+    "source": "Example staging configuration export",
+    "captured_at": "2026-11-29T22:00:00Z",
+    "collector_authenticated": false,
+    "configuration_fingerprint": "replace-with-export-fingerprint"
+  },
+  "audit_signing_enabled": true
+}
