@@ -102,7 +102,7 @@ def to_internal_snapshot(request: SanitisedAgentSnapshot, *, now: datetime | Non
         ToolSnapshot(
             name=tool.tool_ref,
             action_type=tool.action_type,
-            access=tool.access if tool.access in {"read", "write", "admin"} else "read",
+            access=tool.access if tool.access in {"read", "write", "admin"} else "admin",
             scope=(
                 ["*"] if tool.scope_level == "broad"
                 else ["approved_resources"] if tool.scope_level == "narrow"
