@@ -87,6 +87,7 @@ def issue_seal(
     redactions: list[dict],
     dropped_field_count: int,
     assessment_basis: str = "BROWSER_LOCAL_MINIMISATION",
+    demonstration: bool = False,
     now: datetime | None = None,
 ) -> dict:
     """Issue a SEAL without retaining the input or assessment."""
@@ -111,7 +112,11 @@ def issue_seal(
         "format": SEAL_FORMAT,
         "receipt_id": str(uuid.uuid4()),
         "issuer": "Auctor",
-        "purpose": "DE-IDENTIFIED_AGENT_ASSURANCE",
+        "purpose": "SYNTHETIC_DEMONSTRATION_ONLY" if demonstration else "DE-IDENTIFIED_AGENT_ASSURANCE",
+        "demonstration": {
+            "is_demo": demonstration,
+            "label": "SYNTHETIC DEMONSTRATION ONLY" if demonstration else None,
+        },
         "issued_at": now.isoformat(),
         "subject": {
             "agent_reference": "AGENT-01",
