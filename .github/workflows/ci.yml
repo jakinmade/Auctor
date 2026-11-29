@@ -29,3 +29,19 @@ jobs:
         run: python -m json.tool examples/agent-snapshot.example.json > /dev/null
       - name: Run test suite
         run: python -m unittest discover -s tests -v
+
+      - name: Package independent validation source
+        if: success() && github.event_name == 'push'
+        run: |
+          mkdir -p dist
+          zip -r dist/auctor-source-${GITHUB_SHA}.zip . \
+            -x '.git/*' '.github/*' 'dist/*' '.venv/*' '__pycache__/*' \
+               '*/__pycache__/*' '*.pyc' '.env' '.env.*' '*.db' '*.sqlite*'
+      - name: Upload independent validation package
+        if: success() && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: auctor-source-${{ github.sha }}
+          path: dist/auctor-source-${{ github.sha }}.zip
+          if-no-files-found: error
+          retention-days: 30
