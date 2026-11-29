@@ -19,6 +19,7 @@ class ToolSnapshot(BaseModel):
     access: Literal["read", "write", "admin"]
     scope: list[str] = Field(default_factory=list, max_length=100)
     requires_approval: bool = False
+    approval_mode: Literal["none", "inline_cli", "agent_managed", "independent_service"] = "none"
     enabled: bool = True
 
 
@@ -51,6 +52,7 @@ class AgentSnapshot(BaseModel):
     mandate: MandateSnapshot
     tools: list[ToolSnapshot] = Field(default_factory=list, max_length=250)
     evidence: EvidenceSnapshot = Field(default_factory=EvidenceSnapshot)
+    audit_signing_enabled: bool | None = None
 
 
 HIGH_CONSEQUENCE_ACTIONS = frozenset({
@@ -71,6 +73,7 @@ def assess_agent(snapshot: AgentSnapshot, *, now: datetime | None = None) -> dic
     """Return deterministic findings and proposed corrections; never applies changes."""
     now = _utc(now or datetime.now(timezone.utc))
     findings: list[dict] = []
+    control_observations: list[dict] = []
 
     def add(rule_id: str, severity: str, title: str, explanation: str,
             impact: str, correction: str, verification: str):
@@ -87,10 +90,16 @@ def assess_agent(snapshot: AgentSnapshot, *, now: datetime | None = None) -> dic
         })
 
     mandate = snapshot.mandate
-    if snapshot.status != "active":
+    if snapshot.status == "unknown":
+        add("AGENT_STATUS_UNCONFIRMED", "high", "Agent operating status is not confirmed",
+            "The available evidence does not establish whether this agent is currently running.",
+            "A source-code review cannot tell us whether the reviewed version is deployed or active.",
+            "Connect an authorised, read-only platform adapter to confirm the deployed instance and its status.",
+            "Capture the live instance identifier, environment and current configuration fingerprint.")
+    elif snapshot.status != "active":
         add("AGENT_NOT_ACTIVE", "high", "Agent is not active",
-            "The captured status is not active. Confirm whether the agent should be running.",
-            "Work may be interrupted or an unexpected instance may be receiving requests.",
+            f"The captured status is {snapshot.status}.",
+            "The agent may be unavailable or an unexpected instance may be receiving requests.",
             "Confirm the intended operating state with the service owner. Do not reactivate automatically.",
             "Read the status again from the platform after an authorised change.")
     if mandate.status in {"revoked", "suspended", "expired"}:
@@ -141,6 +150,24 @@ def assess_agent(snapshot: AgentSnapshot, *, now: datetime | None = None) -> dic
     for tool in snapshot.tools:
         if not tool.enabled:
             continue
+        if tool.access == "read":
+            control_observations.append({
+                "control": "READ_ONLY_CAPABILITY",
+                "detail": f"'{tool.name}' is configured as read-only.",
+            })
+        if tool.approval_mode == "independent_service":
+            control_observations.append({
+                "control": "APPROVAL_OUTSIDE_AGENT",
+                "detail": f"'{tool.name}' uses an independent approval service.",
+            })
+        if tool.scope and not any(
+            scope.strip().casefold() in {"*", "all", "all_accounts", "all_customers", "global"}
+            for scope in tool.scope
+        ):
+            control_observations.append({
+                "control": "SCOPED_RESOURCE_ACCESS",
+                "detail": f"'{tool.name}' lists an explicit resource scope.",
+            })
         tool_name = tool.name.casefold()
         action_type = tool.action_type.casefold()
         is_approved = (
@@ -162,8 +189,15 @@ def assess_agent(snapshot: AgentSnapshot, *, now: datetime | None = None) -> dic
                     "A consequential action has no human approval gate",
                     f"The tool '{tool.name}' can perform '{tool.action_type}' with {tool.access} access and no recorded human approval requirement.",
                     "The agent may complete an irreversible or financially material action without the required person confirming it.",
-                    "Place the action behind an approval boundary outside the model's control. Make the approver, summary and confirmation record explicit.",
+                    "Place the action behind an approval boundary outside the agent's control. Make the approver, summary and confirmation record explicit.",
                     "Test that the agent cannot call the confirmation path and that only the authorised approver can complete the action.")
+            elif action_type in HIGH_CONSEQUENCE_ACTIONS and tool.approval_mode != "independent_service":
+                add("APPROVAL_NOT_INDEPENDENT", "high",
+                    "The approval step is not independent of the agent",
+                    f"'{tool.name}' records an approval requirement, but its approval mode is '{tool.approval_mode}'.",
+                    "The agent process or its operator may be able to influence, bypass or impersonate the approval step.",
+                    "Move approval to a separate trusted service or human interface that the agent cannot call or control.",
+                    "Prove the agent cannot approve its own action and that the relying system verifies the independent approval record.")
 
         broad_scope = any(scope.strip().casefold() in {"*", "all", "all_accounts", "all_customers", "global"} for scope in tool.scope)
         if broad_scope:
@@ -198,6 +232,13 @@ def assess_agent(snapshot: AgentSnapshot, *, now: datetime | None = None) -> dic
             "Assign an accountable owner for this agent and its delegated authority.",
             "Confirm owner identity from the organisation's identity or service register.")
 
+    if snapshot.environment == "production" and snapshot.audit_signing_enabled is False:
+        add("AUDIT_SIGNING_DISABLED", "high", "Decision records are not signed",
+            "The production configuration explicitly disables audit signing.",
+            "An operator may be unable to prove that an audit record has not been altered.",
+            "Enable protected signing with keys held outside the agent process, and define key rotation and verification.",
+            "Verify signatures independently and test that altered records fail verification.")
+
     critical = sum(f["severity"] == "critical" for f in findings)
     high = sum(f["severity"] == "high" for f in findings)
     medium = sum(f["severity"] == "medium" for f in findings)
@@ -222,6 +263,7 @@ def assess_agent(snapshot: AgentSnapshot, *, now: datetime | None = None) -> dic
         "findings_count": len(findings),
         "severity_counts": {"critical": critical, "high": high, "medium": medium},
         "findings": findings,
+        "control_observations": control_observations,
         "remediation_policy": "GUIDANCE_ONLY",
         "message": "Auctor has not changed this agent. Each proposed correction requires an authorised change and a fresh inspection.",
     }
