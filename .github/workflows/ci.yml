@@ -18,7 +18,14 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
+      - name: Check browser JavaScript syntax
+        run: node --check web/app.js
+      - name: Validate example JSON
+        run: python -m json.tool examples/agent-snapshot.example.json > /dev/null
       - name: Run test suite
         run: python -m unittest discover -s tests -v
