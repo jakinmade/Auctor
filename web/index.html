@@ -37,6 +37,15 @@
     </div>
   </form>
   <div id="assurance-result" class="assurance-result" hidden aria-live="polite"></div>
+  <details class="snapshot-import">
+    <summary>Import an agent configuration snapshot</summary>
+    <p class="panel-copy">Upload a JSON snapshot exported from an agent platform or prepared by your technical team. Auctor will assess it without changing or storing the file.</p>
+    <div class="snapshot-row">
+      <input id="snapshot-file" type="file" accept=".json,application/json" aria-label="Choose agent snapshot JSON">
+      <button id="inspect-snapshot-button" type="button">Inspect snapshot <span>→</span></button>
+    </div>
+    <p class="snapshot-note">Manual imports are unverified by design. A platform connector is required to establish authenticated live state.</p>
+  </details>
 </section>
 <section class="metric-grid" aria-label="Overview metrics">
 <article class="metric-card"><div class="metric-label">REGISTERED AGENTS <span class="metric-glyph">◇</span></div><div class="metric-value" id="agent-count">—</div><div class="metric-foot"><span class="positive">2 active</span> · 1 revoked</div></article>
