@@ -16,14 +16,14 @@ from engine import AgentAuthority, Exposure, ProposedAction, evaluate_action
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = Path(os.getenv("AUCTOR_DB_PATH", "/tmp/auctor-demo.sqlite3"))
-NOW = datetime.now(timezone.utc)
+BOOT_TIME = datetime.now(timezone.utc)
 
 app = FastAPI(title="Auctor", description="Deterministic authority and exposure control for AI agents.", version="0.1.0")
 PRINCIPAL = {"id": "demo-principal", "name": "Northstar Financial (Demo)", "supplier_limit_minor": 1_000_000, "currency": "GBP"}
 AGENTS = {
-    "agent-procurement-01": {"name": "Procurement Agent 01", "max_action_minor": 250_000, "status": "ACTIVE", "mandate_status": "ACTIVE", "expires_at": NOW + timedelta(days=90), "allowed_suppliers": ["Apex Payments", "Northstar Supplies"]},
-    "agent-procurement-02": {"name": "Procurement Agent 02", "max_action_minor": 200_000, "status": "ACTIVE", "mandate_status": "ACTIVE", "expires_at": NOW + timedelta(days=45), "allowed_suppliers": ["Apex Payments", "Northstar Supplies"]},
-    "agent-expired-03": {"name": "Legacy Agent 03", "max_action_minor": 300_000, "status": "ACTIVE", "mandate_status": "REVOKED", "expires_at": NOW - timedelta(days=2), "allowed_suppliers": ["Apex Payments"]},
+    "agent-procurement-01": {"name": "Procurement Agent 01", "max_action_minor": 250_000, "status": "ACTIVE", "mandate_status": "ACTIVE", "expires_at": BOOT_TIME + timedelta(days=90), "allowed_suppliers": ["Apex Payments", "Northstar Supplies"]},
+    "agent-procurement-02": {"name": "Procurement Agent 02", "max_action_minor": 200_000, "status": "ACTIVE", "mandate_status": "ACTIVE", "expires_at": BOOT_TIME + timedelta(days=45), "allowed_suppliers": ["Apex Payments", "Northstar Supplies"]},
+    "agent-expired-03": {"name": "Legacy Agent 03", "max_action_minor": 300_000, "status": "ACTIVE", "mandate_status": "REVOKED", "expires_at": BOOT_TIME - timedelta(days=2), "allowed_suppliers": ["Apex Payments"]},
 }
 # Synthetic fixtures only. A live deployment must use institution-authoritative feeds.
 EXPOSURE = {"Apex Payments": 875_000, "Northstar Supplies": 420_000}
@@ -47,6 +47,8 @@ def db_connect():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH, timeout=10)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA busy_timeout=10000")
     return conn
 
 
@@ -93,6 +95,7 @@ def dashboard():
 
 @app.post("/api/v1/simulate")
 def simulate(request: SimulateRequest):
+    decision_time = datetime.now(timezone.utc)
     agent_data = AGENTS.get(request.agent_id)
     authority = None
     if agent_data:
@@ -104,10 +107,10 @@ def simulate(request: SimulateRequest):
         )
     current = EXPOSURE.get(request.supplier)
     exposure = Exposure(PRINCIPAL["id"], request.supplier, "GBP", current,
-                        PRINCIPAL["supplier_limit_minor"], NOW) if current is not None else None
+                        PRINCIPAL["supplier_limit_minor"], BOOT_TIME) if current is not None else None
     action = ProposedAction(PRINCIPAL["id"], request.agent_id, request.supplier, request.amount_minor, request.currency)
-    decision = evaluate_action(action, authority, exposure, now=NOW)
-    decision_id, created_at = str(uuid.uuid4()), datetime.now(timezone.utc).isoformat()
+    decision = evaluate_action(action, authority, exposure, now=decision_time)
+    decision_id, created_at = str(uuid.uuid4()), decision_time.isoformat()
     with db_connect() as conn:
         conn.execute(
             """INSERT INTO decisions
