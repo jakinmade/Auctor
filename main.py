@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from engine import evaluate_action
 from privacy import SanitisedAgentSnapshot, to_internal_snapshot
-from seal import SEAL_KEY_ID, issue_seal, public_key_b64, signing_status, verify_seal
+from seal import issue_seal, public_key_b64, seal_key_id, signing_status, verify_seal
 from assurance import AgentSnapshot, DEMO_PROFILES, assess_agent
 from public_agent_fixtures import PUBLIC_PROFILES, build_public_snapshot
 from verticals.financial_services import authority_for_agent, proposed_purchase, supplier_exposure
@@ -237,7 +237,7 @@ async def seal_verify(request: Request):
                 status_code=503, headers=no_store,
             )
         return JSONResponse(
-            verify_seal(receipt, trusted_key, SEAL_KEY_ID),
+            verify_seal(receipt, trusted_key, seal_key_id()),
             headers=no_store,
         )
     except (ValueError, KeyError, TypeError):
