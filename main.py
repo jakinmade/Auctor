@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
@@ -199,10 +199,8 @@ def seal_public_key():
 
 
 @app.post("/api/v1/seal/assess")
-async def seal_assess(request):
+async def seal_assess(request: Request):
     """Assess only the de-identified control contract; never persist the request or receipt."""
-    from fastapi import Request
-
     no_store = {"Cache-Control": "no-store, private", "Pragma": "no-cache", "X-Content-Type-Options": "nosniff"}
     try:
         raw = await request.body()
@@ -232,9 +230,8 @@ async def seal_assess(request):
 
 
 @app.post("/api/v1/seal/verify")
-async def seal_verify(request):
+async def seal_verify(request: Request):
     """Verify a receipt against the configured public key without storing it."""
-    from fastapi import Request
     import json
 
     no_store = {"Cache-Control": "no-store, private", "Pragma": "no-cache"}
