@@ -108,6 +108,43 @@ class ApiTests(unittest.TestCase):
         self.assertIn("APPROVAL_NOT_INDEPENDENT", rules)
         self.assertTrue(all(finding["execution"] == "PROPOSAL_ONLY" for finding in body["findings"]))
 
+    def test_manual_snapshot_cannot_claim_authenticated_provenance(self):
+        now = "2026-11-29T22:40:00Z"
+        response = self.client.post("/api/v1/assurance/inspect", json={
+            "agent_id": "imported-agent-01",
+            "name": "Imported Customer Agent",
+            "platform": "Manual export",
+            "environment": "staging",
+            "status": "active",
+            "owner": "Operations",
+            "observed_at": now,
+            "mandate": {
+                "status": "active",
+                "expires_at": "2027-01-01T00:00:00Z",
+                "approved_actions": ["account.read"],
+                "approved_tools": ["get_account"],
+                "human_approval_required_for": []
+            },
+            "tools": [{
+                "name": "get_account",
+                "action_type": "account.read",
+                "access": "read",
+                "scope": ["assigned_customer"]
+            }],
+            "evidence": {
+                "source": "manual import",
+                "captured_at": now,
+                "collector_authenticated": True,
+                "configuration_fingerprint": "manual-sample"
+            }
+        })
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertFalse(body["is_live_assessment"])
+        self.assertEqual(body["assessment_basis"], "MANUAL_SNAPSHOT_IMPORT")
+        rules = {finding["rule_id"] for finding in body["findings"]}
+        self.assertIn("SNAPSHOT_NOT_AUTHENTICATED", rules)
+
     def test_safr_source_review_finds_inline_approval_and_unsigned_audit(self):
         response = self.client.post("/api/v1/assurance/assess", json={
             "profile_id": "safr-payment-agent"
