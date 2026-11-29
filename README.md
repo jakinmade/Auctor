@@ -1,16 +1,16 @@
 # Auctor
 
-**The Authority Engine for AI Agents**
+**The independent assurance engine for AI agents.**
 
-Auctor is a sector-independent control engine that sits between an AI agent's intention and consequential action.
+Auctor improves agents that organisations already have running. It inspects what an agent can do, compares its capabilities with delegated authority and operational controls, explains what needs to change, and helps the organisation prove that the change worked.
 
-It establishes who is acting, whose authority is being used, what the agent may do, what resources or obligations the action may affect, and whether the action may proceed.
+Auctor is designed to assess an agent without taking custody of its sensitive configuration. In the manual assessment path, the original export is minimised in the user's browser. The engine receives only de-identified control categories.
 
 The first product vertical is **financial services**. The core engine must not be hard-wired to financial concepts.
 
 ## Product promise
 
-**Know the agent. Establish its authority. Understand its exposure. Control its actions.**
+**Keep the agents. Improve the control. Prove the result.**
 
 Auctor is not:
 - another agent framework or autonomous agent;
@@ -28,7 +28,7 @@ Auctor is an independent, deterministic authority and exposure control service.
 4. **Intent-to-Control** — approved, versioned plain-English organisational instructions translated into explicit testable rules.
 5. **Deterministic Decisioning** — ALLOW, HOLD or DENY with stable reason codes.
 6. **Remediation and Revalidation** — explain findings, guide authorised correction, obtain fresh evidence and rerun checks.
-7. **Verifiable Evidence** — signed decision receipts tied to exact policy, passport, ledger and engine versions.
+7. **SEAL** — a portable JSON evidence receipt containing the de-identified assessment, redaction summary, SHA-256 integrity hash and an Ed25519 signature when a dedicated signing key is configured.
 
 ## First vertical: financial services
 
@@ -76,7 +76,8 @@ No free-text instruction becomes binding policy without human review and approva
 - Fail closed: missing or stale mandatory evidence must never become ALLOW.
 - Version every policy, passport, adapter and decision contract.
 - Signed receipts with secure key management. Never commit secrets or private signing keys.
-- Data minimisation. Keep sensitive source records within the institution's trust boundary wherever possible.
+- Privacy by default. The manual import is minimised in the browser; the engine receives fixed control categories, never the original agent export.
+- No unnecessary custody. Do not store raw snapshots, identifiers, credentials or source payloads in application databases, files or task queues.
 - Test concurrency, boundaries, stale data, revocation, rollback, settlement, refunds and failure modes.
 
 ## Existing-agent health and repair
@@ -84,29 +85,29 @@ No free-text instruction becomes binding policy without human review and approva
 Auctor's primary commercial use case is to improve agents that organisations already have running. It inspects the agent's effective tools, permissions, mandate, resource scope, approval boundaries and evidence. It diagnoses issues in plain English, recommends the smallest safe correction, and revalidates the agent after an authorised change.
 
 The current build includes:
-- a deterministic assessment API;
-- a calm Agent Health & Repair workflow in the front end;
-- findings with severity, impact, proposed correction and verification steps;
+- a browser-side minimiser for JSON agent exports;
+- a strict API contract that accepts only de-identified control categories;
+- a deterministic assurance engine and plain-English remediation findings;
 - recognition of positive controls already present;
-- pinned source-code review examples for [SAFR Payment Agent](https://github.com/mdjmay/safr-agent) and [SafeLedger](https://github.com/farihaNaqvi/safeledger).
+- a JSON SEAL receipt with hash and Ed25519 signing support;
+- an offline receipt verifier;
+- pinned static code reviews of [SAFR Payment Agent](https://github.com/mdjmay/safr-agent) and [SafeLedger](https://github.com/farihaNaqvi/safeledger).
 
-**Important:** the public examples are static code reviews, not scans of production deployments. The current build does not yet connect to, pause or modify a third-party agent. See [Agent Health & Repair](docs/AGENT_HEALTH_AND_REPAIR.md) and [Public Agent Source Reviews](docs/PUBLIC_AGENT_SOURCE_REVIEWS.md).
+**Important:** public repository examples are static code reviews, not live production scans. Manual exports are not authenticated runtime evidence. The current build does not yet connect to, pause or modify a third-party agent. See [Agent Health & Repair](docs/AGENT_HEALTH_AND_REPAIR.md), [Privacy Boundary](docs/PRIVACY-BOUNDARY.md), [SEAL](docs/SEAL.md) and [Public Agent Source Reviews](docs/PUBLIC_AGENT_SOURCE_REVIEWS.md).
 
-## Initial user experience
+## Privacy-first SEAL assessment
 
-The interface should answer four questions immediately:
+The main product journey is a simple four-step framework:
 
-1. **What is happening?**
-2. **Is the agent authorised?**
-3. **What is the impact?**
-4. **What must happen next?**
+**Inspect → Assess → Correct → Prove**
 
-Initial views:
-- Overview: connected agents, authority status, exposure and exceptions.
-- Agents: identity, mandates, permissions and evidence freshness.
-- Controls: approved rules and their plain-English meaning.
-- Decisions: ALLOW / HOLD / DENY, reason, financial impact and evidence.
-- Remediation: only shown when a finding requires action.
+The user sees the browser-side redaction before choosing to submit. Agent and owner identity are replaced or excluded; tool and connector names become neutral references; resource scopes are generalised; credentials, personal details, network addresses and free text are excluded.
+
+Only the de-identified allow-listed assessment contract reaches the Auctor SEAL endpoint. The endpoint rejects raw fields, does not persist the assessment or receipt to the database and returns a no-store JSON response.
+
+The user downloads the SEAL JSON. When a dedicated Auctor Ed25519 key is configured, the receipt is signed and can be independently verified. Without that key, the build explicitly marks the receipt as hash-only demonstration output.
+
+See [Privacy Boundary](docs/PRIVACY-BOUNDARY.md) and [SEAL](docs/SEAL.md) for the exact claims and limitations.
 
 ## Build discipline
 
