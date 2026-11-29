@@ -24,7 +24,8 @@ def main() -> int:
         receipt = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
         trusted = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
         public_key = trusted["public_key"]
-        verdict = verify_seal(receipt, public_key)
+        key_id = trusted["key_id"]
+        verdict = verify_seal(receipt, public_key, key_id)
     except Exception as exc:
         print(f"Could not verify this receipt: {exc}", file=sys.stderr)
         return 2
