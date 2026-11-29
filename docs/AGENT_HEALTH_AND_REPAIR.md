@@ -110,3 +110,12 @@ A pilot is ready for a controlled institutional evaluation when:
 - negative, missing and stale evidence always remains HOLD / provisional, never a clean bill of health.
 
 A clean result means only that no configured checks failed against the supplied evidence. It is not a guarantee that the agent is safe or compliant.
+
+
+## Manual snapshot assessment
+
+The current UI accepts an Auctor JSON snapshot export. See the example at examples/agent-snapshot.example.json.
+
+The endpoint POST /api/v1/assurance/inspect validates the snapshot and evaluates it without persisting the submitted configuration. It forcibly sets collector_authenticated=false, even when the uploaded JSON claims otherwise. This prevents a customer-supplied file from self-certifying its provenance.
+
+Manual assessment is useful for triage and connector development. It cannot prove that the exported settings are the effective permissions of a running agent. Auctor must retain provisional status until an approved server-side connector authenticates to the platform, reads the deployed instance and verifies its evidence.
