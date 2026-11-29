@@ -86,6 +86,56 @@ class ApiTests(unittest.TestCase):
         })
         self.assertEqual(response.status_code, 422)
 
+    def test_assurance_profiles_include_public_code_examples(self):
+        response = self.client.get("/api/v1/assurance/profiles")
+        self.assertEqual(response.status_code, 200)
+        profiles = response.json()["items"]
+        profile_ids = {item["id"] for item in profiles}
+        self.assertIn("safr-payment-agent", profile_ids)
+        self.assertIn("safeledger-banking-assistant", profile_ids)
+        self.assertTrue(all(item["is_live"] is False for item in profiles))
+
+    def test_synthetic_payment_agent_returns_remediation_findings(self):
+        response = self.client.post("/api/v1/assurance/assess", json={
+            "profile_id": "payments-agent-needs-repair"
+        })
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["assessment_basis"], "SYNTHETIC_FIXTURE")
+        self.assertEqual(body["assessment_status"], "REMEDIATION_REQUIRED")
+        rules = {finding["rule_id"] for finding in body["findings"]}
+        self.assertIn("TOOL_OUTSIDE_MANDATE", rules)
+        self.assertIn("HIGH_CONSEQUENCE_WITHOUT_APPROVAL", rules)
+        self.assertTrue(all(finding["execution"] == "PROPOSAL_ONLY" for finding in body["findings"]))
+
+    def test_safr_source_review_finds_inline_approval_and_unsigned_audit(self):
+        response = self.client.post("/api/v1/assurance/assess", json={
+            "profile_id": "safr-payment-agent"
+        })
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["assessment_basis"], "PUBLIC_SOURCE_CODE_REVIEW")
+        self.assertEqual(body["assessment_status"], "PROVISIONAL_FINDINGS")
+        rules = {finding["rule_id"] for finding in body["findings"]}
+        self.assertIn("APPROVAL_NOT_INDEPENDENT", rules)
+        self.assertIn("AUDIT_SIGNING_DISABLED", rules)
+        self.assertIn("MANDATE_STATUS_UNKNOWN", rules)
+        self.assertIn("SNAPSHOT_NOT_AUTHENTICATED", rules)
+
+    def test_safeledger_source_review_recognises_external_approval_design(self):
+        response = self.client.post("/api/v1/assurance/assess", json={
+            "profile_id": "safeledger-banking-assistant"
+        })
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["assessment_basis"], "PUBLIC_SOURCE_CODE_REVIEW")
+        controls = {item["control"] for item in body["control_observations"]}
+        self.assertIn("APPROVAL_OUTSIDE_AGENT", controls)
+        self.assertIn("READ_ONLY_CAPABILITY", controls)
+        rules = {finding["rule_id"] for finding in body["findings"]}
+        self.assertIn("MANDATE_STATUS_UNKNOWN", rules)
+        self.assertNotIn("APPROVAL_NOT_INDEPENDENT", rules)
+
 
 if __name__ == "__main__":
     unittest.main()
