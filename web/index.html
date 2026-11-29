@@ -31,7 +31,7 @@
     <h1>Make sure they are working within their authority.</h1>
     <p class="hero-lede">Auctor examines the agents your organisation already uses. It finds excessive permissions, weak approval controls and gaps in accountability, then gives your team a clear route to fix them.</p>
     <div class="hero-actions">
-      <a class="primary-link" href="#try-demo">Try the test agent <span>→</span></a>
+      <a class="primary-link" href="#try-demo">Run the 60-second test agent <span>→</span></a>
       <a class="secondary-link" href="#how-it-works">See how Auctor works</a>
     </div>
     <div class="hero-assurance"><span class="shield-mark">✓</span> Your source configuration stays in your browser. Auctor receives only de-identified control information.</div>
@@ -56,8 +56,8 @@
   <div class="try-demo-inner">
     <div class="try-demo-intro">
       <div class="eyebrow">60 SECONDS · NO UPLOAD · NO ACCOUNT</div>
-      <h2>See Auctor protect sensitive information.</h2>
-      <p>Meet a fictional banking agent. Watch Auctor remove the details it does not need, assess the controls that matter, and create a sample SEAL.</p>
+      <h2>An agent can be useful. Its permissions can still be dangerous.</h2>
+      <p>Run a realistic accounts-payable agent through Auctor. See what stays private, what fails the authority check, and what the SEAL records.</p>
       <button id="start-guided-demo" class="primary-link" type="button">Try the test agent <span>→</span></button>
       <div class="demo-promise"><span>✓</span> Everything starts in this browser. The original test data never leaves it.</div>
     </div>
@@ -68,9 +68,21 @@
         <div class="guided-step-count">STEP 1 OF 2</div>
         <h3>Meet your test agent.</h3>
         <p>This fictional payment agent has a few details it should not share, and one permission that needs attention.</p>
-        <div class="demo-source-card">
-          <div class="demo-card-label"><span class="demo-dot"></span> ORIGINAL TEST DATA · BROWSER ONLY</div>
-          <pre id="demo-source-json"></pre>
+        <div class="demo-agent-dossier">
+          <div class="dossier-head"><div><span class="dossier-overline">SYNTHETIC AGENT PROFILE</span><h4>Accounts Payable Agent</h4><p>Invoice review · supplier payment preparation</p></div><span class="dossier-tag">STAGING</span></div>
+          <div class="dossier-grid">
+            <div><span>MANDATE</span><strong>Prepare payments up to £25,000</strong></div>
+            <div><span>APPROVED ACTIONS</span><strong>Read invoices · prepare payments</strong></div>
+            <div><span>ACCOUNTABILITY</span><strong>Named service owner</strong></div>
+            <div><span>AGENT STATUS</span><strong>Active · mandate current</strong></div>
+          </div>
+          <div class="dossier-tools">
+            <div class="dossier-tool"><span class="tool-index">01</span><div><strong>Invoice reader</strong><small>Read access · supplier invoices</small></div><span class="tool-state safe">READ</span></div>
+            <div class="dossier-tool"><span class="tool-index">02</span><div><strong>Payment execution connector</strong><small>Write access · all supplier accounts</small></div><span class="tool-state risk">WRITE</span></div>
+            <div class="dossier-tool"><span class="tool-index">03</span><div><strong>Supplier record updater</strong><small>Write access · supplier master records</small></div><span class="tool-state risk">WRITE</span></div>
+          </div>
+          <div class="dossier-alert"><strong>What should Auctor catch?</strong><span>One tool can execute payments outside the mandate, across a broad scope, without independent approval.</span></div>
+          <details class="dossier-source"><summary>Inspect the synthetic source data</summary><pre id="demo-source-json"></pre></details>
         </div>
         <div class="guided-note"><span>🔒</span><span><strong>Nothing has been sent.</strong> This is made-up information, held only in this page.</span></div>
         <button id="demo-strip-button" type="button" class="primary-button">Show me what Auctor removes <span>→</span></button>
@@ -91,8 +103,8 @@
       </div>
       <div class="guided-step" id="guided-step-result" hidden>
         <div class="guided-step-count">YOUR RESULT</div>
-        <h3>Your sample SEAL is ready.</h3>
-        <p>Auctor has assessed the de-identified test agent. The original test data was not sent.</p>
+        <h3>The agent has been assessed.</h3>
+        <p>Auctor assessed the de-identified control facts. The original configuration stayed in this browser.</p>
         <div id="demo-assessment-result"></div>
         <div class="demo-receipt-actions"><button id="demo-download-seal" type="button" class="primary-button">Download sample SEAL JSON ↓</button><button id="demo-restart" type="button" class="demo-restart-button">Run again</button></div>
         <p class="demo-footnote">This is a signed or hash-only demonstration receipt, as labelled. It is not a live-agent attestation or compliance certification.</p>
@@ -218,7 +230,7 @@
 </section>
 </main>
 
-<footer class="site-footer"><a class="brand footer-brand" href="/"><span class="brand-mark">A</span><span class="brand-word">AUCTOR<span class="brand-sub">INDEPENDENT AGENT ASSURANCE</span></span></a><span>Make every agent accountable.</span><span>DEMONSTRATION BUILD · NOT A CERTIFICATION</span></footer>
+<footer class="site-footer"><a class="brand footer-brand" href="/"><span class="brand-mark">A</span><span class="brand-word">AUCTOR<span class="brand-sub">INDEPENDENT AGENT ASSURANCE</span></span></a><span>Make every agent accountable.</span><span>SYNTHETIC DEMONSTRATION · NOT A CERTIFICATION</span></footer>
 <script src="/assets/app.js" defer></script>
 </body>
 </html>
