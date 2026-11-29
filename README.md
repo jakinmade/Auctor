@@ -79,6 +79,19 @@ No free-text instruction becomes binding policy without human review and approva
 - Data minimisation. Keep sensitive source records within the institution's trust boundary wherever possible.
 - Test concurrency, boundaries, stale data, revocation, rollback, settlement, refunds and failure modes.
 
+## Existing-agent health and repair
+
+Auctor's primary commercial use case is to improve agents that organisations already have running. It inspects the agent's effective tools, permissions, mandate, resource scope, approval boundaries and evidence. It diagnoses issues in plain English, recommends the smallest safe correction, and revalidates the agent after an authorised change.
+
+The current build includes:
+- a deterministic assessment API;
+- a calm Agent Health & Repair workflow in the front end;
+- findings with severity, impact, proposed correction and verification steps;
+- recognition of positive controls already present;
+- pinned source-code review examples for [SAFR Payment Agent](https://github.com/mdjmay/safr-agent) and [SafeLedger](https://github.com/farihaNaqvi/safeledger).
+
+**Important:** the public examples are static code reviews, not scans of production deployments. The current build does not yet connect to, pause or modify a third-party agent. See [Agent Health & Repair](docs/AGENT_HEALTH_AND_REPAIR.md) and [Public Agent Source Reviews](docs/PUBLIC_AGENT_SOURCE_REVIEWS.md).
+
 ## Initial user experience
 
 The interface should answer four questions immediately:
