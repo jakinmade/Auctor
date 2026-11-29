@@ -23,6 +23,21 @@
 <header class="topbar"><div class="crumb">Workspace <span>/</span> Financial services</div><div class="top-actions"><span class="env-pill"><i></i> DEMO</span><div class="avatar">NA</div></div></header>
 <section class="page-head" id="overview"><div><div class="eyebrow">AUTHORITY & EXPOSURE CONTROL</div><h1>Good evening.</h1><p class="intro">See what your agents are authorised to do, what they could commit, and where a decision needs attention.</p></div><div class="head-meta"><span class="pulse"></span> Engine available <span class="meta-divider">|</span> <span id="updated-at">Loading</span></div></section>
 <div class="demo-banner"><span class="banner-icon">i</span><div><strong>Demonstration workspace</strong><span>All agents, mandates, suppliers and amounts are synthetic. No live financial data or payment systems are connected.</span></div></div>
+<section class="panel health-section" id="agent-health">
+  <div class="panel-head">
+    <div><div class="eyebrow">AGENT HEALTH & REPAIR</div><h2>Improve the agents you already have</h2></div>
+    <span class="quiet-tag">Inspect · Diagnose · Revalidate</span>
+  </div>
+  <p class="panel-copy">Assess an existing agent's authority, tools, permissions and approval boundaries. Auctor explains what needs attention and how to fix it safely.</p>
+  <div class="health-notice"><span class="banner-icon">i</span><span>Public examples below are pinned source-code reviews, not scans of live production deployments. No external agent is connected or changed.</span></div>
+  <form id="assurance-form">
+    <div class="assurance-form-row">
+      <label>Choose an agent to assess<select id="assurance-profile" required><option value="">Loading examples…</option></select></label>
+      <button id="assess-agent-button" type="submit">Run health check <span>→</span></button>
+    </div>
+  </form>
+  <div id="assurance-result" class="assurance-result" hidden aria-live="polite"></div>
+</section>
 <section class="metric-grid" aria-label="Overview metrics">
 <article class="metric-card"><div class="metric-label">REGISTERED AGENTS <span class="metric-glyph">◇</span></div><div class="metric-value" id="agent-count">—</div><div class="metric-foot"><span class="positive">2 active</span> · 1 revoked</div></article>
 <article class="metric-card"><div class="metric-label">SUPPLIER EXPOSURE <span class="metric-glyph">↗</span></div><div class="metric-value" id="total-exposure">—</div><div class="metric-foot">Across the displayed supplier scopes</div></article>
