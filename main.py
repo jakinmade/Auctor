@@ -115,9 +115,11 @@ def simulate(request: SimulateRequest):
     agent_data = AGENTS.get(request.agent_id)
     authority = authority_for_agent(request.agent_id, PRINCIPAL["id"], agent_data) if agent_data else None
     current = EXPOSURE.get(request.supplier)
+    # The synthetic feed supplies a fresh snapshot on each simulation. Live
+    # deployments must replace this with the source system's actual observation time.
     exposure = supplier_exposure(
         PRINCIPAL["id"], request.supplier, current,
-        PRINCIPAL["supplier_limit_minor"], BOOT_TIME, request.currency
+        PRINCIPAL["supplier_limit_minor"], decision_time, request.currency
     ) if current is not None else None
     action = proposed_purchase(
         PRINCIPAL["id"], request.agent_id, request.supplier,
