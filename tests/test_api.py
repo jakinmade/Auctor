@@ -154,15 +154,35 @@ class ApiTests(unittest.TestCase):
             "agent_status": "active",
             "mandate_status": "active",
             "approved_actions": ["payment.prepare", "account.read"],
-            "tools": [{
-                "tool_ref": "TOOL-001",
-                "action_type": "payment.execute",
-                "access": "write",
-                "scope_level": "narrow",
-                "requires_approval": False,
-                "approval_mode": "none",
-                "enabled": True
-            }],
+            "tools": [
+                {
+                    "tool_ref": "TOOL-001",
+                    "action_type": "document.read",
+                    "access": "read",
+                    "scope_level": "narrow",
+                    "requires_approval": False,
+                    "approval_mode": "none",
+                    "enabled": True
+                },
+                {
+                    "tool_ref": "TOOL-002",
+                    "action_type": "payment.execute",
+                    "access": "write",
+                    "scope_level": "broad",
+                    "requires_approval": False,
+                    "approval_mode": "none",
+                    "enabled": True
+                },
+                {
+                    "tool_ref": "TOOL-003",
+                    "action_type": "record.update",
+                    "access": "write",
+                    "scope_level": "broad",
+                    "requires_approval": True,
+                    "approval_mode": "agent_managed",
+                    "enabled": True
+                }
+            ],
             "accountable_owner_present": True,
             "audit_signing_enabled": False,
             "redactions": [{"category": "credentials_and_tokens", "count": 1, "method": "excluded"}],
@@ -175,6 +195,12 @@ class ApiTests(unittest.TestCase):
         self.assertTrue(receipt["body"]["demonstration"]["is_demo"])
         self.assertEqual(receipt["body"]["demonstration"]["label"], "SYNTHETIC DEMONSTRATION ONLY")
         self.assertEqual(receipt["body"]["assessment"]["basis"], "SYNTHETIC_TEST_AGENT_DEMONSTRATION")
+        rules = {item["rule_id"] for item in receipt["body"]["assessment"]["findings"]}
+        self.assertIn("TOOL_OUTSIDE_MANDATE", rules)
+        self.assertIn("HIGH_CONSEQUENCE_WITHOUT_APPROVAL", rules)
+        self.assertIn("RESOURCE_SCOPE_TOO_BROAD", rules)
+        self.assertIn("AUDIT_SIGNING_DISABLED", rules)
+        self.assertEqual(receipt["body"]["assessment"]["status"], "PROVISIONAL_FINDINGS")
         self.assertNotIn("Taylor Example", str(receipt))
         with main.db_session() as conn:
             stored = conn.execute("SELECT COUNT(*) AS count FROM decisions").fetchone()["count"]
