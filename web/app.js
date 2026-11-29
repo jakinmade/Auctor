@@ -198,11 +198,14 @@ function renderSeal(receipt) {
   const wrap=$("seal-result");
   const signed=receipt.signature?.status==="SIGNED";
   const status=signed?"SIGNED · ED25519":"HASH ONLY · SIGNING KEY NOT CONFIGURED";
-  const redactionTotal=(receipt.body.privacy.redactions||[]).reduce((sum,item)=>sum+(item.count||0),0);
+  const redactionCategories=(receipt.body.privacy.redactions||[]).filter(item=>item.count>0).length;
   wrap.hidden=false;
+  
+  const evidence=receipt.body.evidence||{};
+  const trustHtml='<div class="seal-trust-grid"><div><span>01 · RECEIPT INTEGRITY</span><strong>SHA-256 digest issued</strong><small>Use Verify receipt to check the downloaded body.</small></div><div><span>02 · ISSUER IDENTITY</span><strong>'+safeText(status)+'</strong><small>A signature identifies the signing key, not the source collector.</small></div><div><span>03 · SOURCE PROVENANCE</span><strong>'+safeText(evidence.collector_identity||"NOT ESTABLISHED")+'</strong><small>Manual import is not authenticated collection.</small></div><div><span>04 · LIVE RUNTIME</span><strong>'+safeText(evidence.runtime_configuration_authenticity||"NOT VERIFIED")+'</strong><small>No live platform connector was used.</small></div></div>';
   wrap.innerHTML='<div class="seal-result-heading"><div><div class="seal-result-title">Auctor SEAL issued</div><div class="seal-result-sub">De-identified agent assurance receipt · '+safeText(receipt.body.receipt_id.slice(0,13))+'</div></div><span class="seal-state '+(signed?"signed":"hash-only")+'">'+status+'</span></div>'+
-    '<div class="seal-facts"><div class="seal-fact"><strong>'+safeText(receipt.body.assessment.finding_count)+'</strong><small>Findings assessed</small></div><div class="seal-fact"><strong>'+safeText(redactionTotal)+'</strong><small>Fields redacted or generalised in browser</small></div><div class="seal-fact"><strong>'+safeText(receipt.integrity.body_hash.slice(0,16))+'…</strong><small>SHA-256 receipt fingerprint</small></div></div>'+
-    '<div class="seal-actions"><button id="download-seal-json" type="button">Download SEAL JSON ↓</button><button id="verify-seal-json" type="button">Verify receipt ↗</button>'+(signed?'<button id="download-seal-key" type="button">Download trusted public key ↓</button>':'')+'</div>'+
+    '<div class="seal-facts"><div class="seal-fact"><strong>'+safeText(receipt.body.assessment.finding_count)+'</strong><small>Findings assessed</small></div><div class="seal-fact"><strong>'+safeText(redactionCategories)+'</strong><small>Redaction categories with matches</small></div><div class="seal-fact"><strong>'+safeText(receipt.integrity.body_hash.slice(0,16))+'…</strong><small>SHA-256 receipt fingerprint</small></div></div>'+
+    trustHtml+\n    '<div class="seal-actions"><button id="download-seal-json" type="button">Download SEAL JSON ↓</button><button id="verify-seal-json" type="button">Verify receipt ↗</button>'+(signed?'<button id="download-seal-key" type="button">Download trusted public key ↓</button>':'')+'</div>'+
     '<div class="seal-verify-result" id="seal-verify-result">The receipt is generated from the submitted de-identified controls. Signature state is shown above.</div>'+
     '<div class="seal-disclaimer">The redaction tally is browser-generated and is not independently attested. This manual import does not prove the live agent configuration. No original source file is included in the receipt.</div>';
   $("download-seal-json").addEventListener("click",()=>downloadJson(receipt,"auctor-seal-"+receipt.body.receipt_id+".json"));
@@ -230,8 +233,8 @@ async function downloadVerificationKey() {
   }
 }
 
-async function verifySeal(receipt) {
-  const result=$("seal-verify-result");
+async function verifySeal(receipt,resultId="seal-verify-result") {
+  const result=$(resultId);
   result.className="seal-verify-result";
   result.textContent="Checking the receipt…";
   try {
@@ -372,7 +375,7 @@ const demoSource = {
       tool_name: "Supplier Record Updater",
       action_type: "record.update",
       access: "write",
-      scope: ["all-suppliers"],
+      scope: ["*"],
       requires_approval: true,
       approval_mode: "agent_managed",
       enabled: true
@@ -421,13 +424,32 @@ function renderGuidedRedaction() {
 function renderDemoResult(receipt) {
   const assessment=receipt.body.assessment;
   const signed=receipt.signature?.status==="SIGNED";
-  const findings=(assessment.findings||[]).slice(0,3).map(item=>
-    '<div class="demo-result-finding"><span class="finding-severity '+safeText(item.severity)+'">'+safeText(item.severity.toUpperCase())+'</span><strong>'+safeText(item.title)+'</strong><p>'+safeText(item.recommended_correction)+'</p></div>'
+  const mappedReport={
+    assessment_status:assessment.status,
+    evidence_status:assessment.evidence_status,
+    severity_counts:assessment.severity_counts||{critical:0,high:0,medium:0},
+    findings:assessment.findings||[],
+    positive_controls:assessment.positive_controls||[]
+  };
+  const redactions=(receipt.body.privacy.redactions||[]).filter(item=>item.count>0);
+  const redactionRows=redactions.map(item=>
+    '<div class="demo-redaction-row"><span>'+safeText(item.category.replaceAll("_"," "))+'</span><strong>'+safeText(item.count)+' · '+safeText(item.method)+'</strong></div>'
   ).join("");
+  const demoFlag=receipt.body.demonstration?.is_demo===true;
+  const provenance=receipt.body.evidence||{};
   $("demo-assessment-result").innerHTML=
-    '<div class="demo-result-summary"><div><strong>'+safeText(assessment.finding_count)+'</strong><span>findings</span></div><div><strong>'+safeText(assessment.status.replaceAll("_"," "))+'</strong><span>assessment result</span></div><div><strong>'+safeText((receipt.body.privacy.redactions||[]).reduce((n,x)=>n+x.count,0))+'</strong><span>fields removed or changed</span></div></div>'+
-    (findings?'<div class="demo-result-findings">'+findings+'</div>':'<p class="demo-no-findings">No issues were identified in this synthetic example.</p>')+
-    '<div class="demo-seal-status '+(signed?'signed':'hash-only')+'">'+(signed?'✓ SEAL SIGNED WITH AUCTOR ED25519':'SEAL HASH CREATED · SIGNING NOT CONFIGURED')+'</div>';
+    '<div class="demo-result-banner"><div><span class="demo-result-overline">ENGINE DECISION</span><strong>'+safeText(assessment.status.replaceAll("_"," "))+'</strong></div><span class="demo-provisional">PROVISIONAL · SYNTHETIC INPUT</span></div>'+
+    renderFindings(mappedReport)+
+    '<section class="demo-seal-card"><div class="demo-seal-head"><div><span class="demo-result-overline">PORTABLE EVIDENCE RECEIPT</span><h4>AUCTOR SEAL</h4><p>'+safeText(receipt.body.receipt_id)+'</p></div><span class="demo-seal-state '+(signed?'signed':'hash-only')+'">'+(signed?'ISSUER SIGNED · ED25519':'HASH ONLY · UNSIGNED')+'</span></div>'+
+    '<div class="demo-seal-metrics"><div><strong>'+safeText(assessment.finding_count)+'</strong><span>Findings recorded</span></div><div><strong>'+safeText(redactions.length)+'</strong><span>Redaction categories with matches</span></div><div><strong>SHA-256</strong><span>Receipt integrity digest</span></div></div>'+
+    '<div class="demo-seal-integrity"><div><span>Receipt hash</span><code>'+safeText(receipt.integrity.body_hash)+'</code></div><div><span>Source provenance</span><strong>'+safeText(provenance.collector_identity||"NOT ESTABLISHED")+'</strong></div><div><span>Runtime authenticity</span><strong>'+safeText(provenance.runtime_configuration_authenticity||"NOT VERIFIED")+'</strong></div></div>'+
+    '<div class="demo-redaction-list"><h5>What the browser reported removing or changing</h5>'+ (redactionRows||'<p>No redactions were reported.</p>') +'</div>'+
+    '<div class="demo-seal-actions"><button id="demo-download-seal-json" type="button" class="primary-button">Download SEAL JSON ↓</button><button id="demo-verify-seal" type="button" class="demo-verify-button">Verify receipt integrity ↗</button>'+(signed?'<button id="demo-download-seal-key" type="button" class="demo-verify-button">Download Auctor public key ↓</button>':'')+'</div>'+
+    '<div class="seal-verify-result" id="demo-seal-verify-result">The issuer signature is distinct from proof that the source configuration came from a live agent. Verify this receipt against Auctor’s trusted public key.</div>'+
+    '<p class="demo-seal-caveat">'+(demoFlag?'Synthetic demonstration only. ':'')+'The source was not authenticated by a platform connector. This SEAL records the submitted synthetic control facts, not verified live runtime state. Browser redaction counts are not independently attested.</p></section>';
+  $("demo-download-seal-json").addEventListener("click",()=>downloadJson(receipt,"auctor-sample-seal-"+receipt.body.receipt_id+".json"));
+  $("demo-verify-seal").addEventListener("click",()=>verifySeal(receipt,"demo-seal-verify-result"));
+  if(signed) $("demo-download-seal-key").addEventListener("click",downloadVerificationKey);
   $("demo-download-seal").textContent="Download sample SEAL JSON ↓";
 }
 $("start-guided-demo").addEventListener("click",startGuidedDemo);
