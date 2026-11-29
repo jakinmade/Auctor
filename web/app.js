@@ -147,6 +147,7 @@ function localMinimise(raw) {
   redactions.push({category:"free_text_and_unknown_fields",count:dropped,method:"excluded"});
   return {
     contract:"auctor-sanitised-snapshot/1",
+    demo_mode:false,
     environment:env,
     agent_status:agentStatus,
     mandate_status:mandateStatus,
@@ -415,12 +416,13 @@ function renderDemoResult(receipt) {
   $("demo-assessment-result").innerHTML=
     '<div class="demo-result-summary"><div><strong>'+safeText(assessment.finding_count)+'</strong><span>findings</span></div><div><strong>'+safeText(assessment.status.replaceAll("_"," "))+'</strong><span>assessment result</span></div><div><strong>'+safeText((receipt.body.privacy.redactions||[]).reduce((n,x)=>n+x.count,0))+'</strong><span>fields removed or changed</span></div></div>'+
     (findings?'<div class="demo-result-findings">'+findings+'</div>':'<p class="demo-no-findings">No issues were identified in this synthetic example.</p>')+
-    '<div class="demo-seal-status '+(signed?'signed':'hash-only')+'">'+(signed?'✓ SEAL SIGNED WITH AUctor ED25519':'SEAL HASH CREATED · SIGNING NOT CONFIGURED')+'</div>';
+    '<div class="demo-seal-status '+(signed?'signed':'hash-only')+'">'+(signed?'✓ SEAL SIGNED WITH AUCTOR ED25519':'SEAL HASH CREATED · SIGNING NOT CONFIGURED')+'</div>';
   $("demo-download-seal").textContent="Download sample SEAL JSON ↓";
 }
 $("start-guided-demo").addEventListener("click",startGuidedDemo);
 $("demo-strip-button").addEventListener("click",()=>{
   demoSanitised=localMinimise(demoSource);
+  demoSanitised.demo_mode=true;
   renderGuidedRedaction();
   showDemoStep("two");
 });
