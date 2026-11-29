@@ -215,6 +215,8 @@ async def seal_assess(request: Request):
         mandate_status=snapshot.mandate_status,
         redactions=[item.model_dump() for item in snapshot.redactions],
         dropped_field_count=snapshot.dropped_field_count,
+        demonstration=snapshot.demo_mode,
+        assessment_basis="SYNTHETIC_TEST_AGENT_DEMONSTRATION" if snapshot.demo_mode else "BROWSER_LOCAL_MINIMISATION",
         now=assessed_at,
     )
     # Deliberately no SQLite, file, log-body or task-queue write in this path.
