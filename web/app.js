@@ -201,11 +201,12 @@ function renderSeal(receipt) {
   wrap.hidden=false;
   wrap.innerHTML='<div class="seal-result-heading"><div><div class="seal-result-title">Auctor SEAL issued</div><div class="seal-result-sub">De-identified agent assurance receipt · '+safeText(receipt.body.receipt_id.slice(0,13))+'</div></div><span class="seal-state '+(signed?"signed":"hash-only")+'">'+status+'</span></div>'+
     '<div class="seal-facts"><div class="seal-fact"><strong>'+safeText(receipt.body.assessment.finding_count)+'</strong><small>Findings assessed</small></div><div class="seal-fact"><strong>'+safeText(redactionTotal)+'</strong><small>Fields redacted or generalised in browser</small></div><div class="seal-fact"><strong>'+safeText(receipt.integrity.body_hash.slice(0,16))+'…</strong><small>SHA-256 receipt fingerprint</small></div></div>'+
-    '<div class="seal-actions"><button id="download-seal-json" type="button">Download SEAL JSON ↓</button><button id="verify-seal-json" type="button">Verify receipt ↗</button></div>'+
+    '<div class="seal-actions"><button id="download-seal-json" type="button">Download SEAL JSON ↓</button><button id="verify-seal-json" type="button">Verify receipt ↗</button>'+(signed?'<button id="download-seal-key" type="button">Download trusted public key ↓</button>':'')+'</div>'+
     '<div class="seal-verify-result" id="seal-verify-result">The receipt is generated from the submitted de-identified controls. Signature state is shown above.</div>'+
     '<div class="seal-disclaimer">The redaction tally is browser-generated and is not independently attested. This manual import does not prove the live agent configuration. No original source file is included in the receipt.</div>';
   $("download-seal-json").addEventListener("click",()=>downloadJson(receipt,"auctor-seal-"+receipt.body.receipt_id+".json"));
   $("verify-seal-json").addEventListener("click",()=>verifySeal(receipt));
+  if(signed) $("download-seal-key").addEventListener("click",downloadVerificationKey);
   wrap.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function downloadJson(value,filename) {
@@ -215,6 +216,19 @@ function downloadJson(value,filename) {
   link.href=url;link.download=filename;link.click();
   URL.revokeObjectURL(url);
 }
+
+async function downloadVerificationKey() {
+  try {
+    const key=await api("/api/v1/seal/public-key");
+    if(!key.public_key)throw new Error("No active public signing key is available.");
+    downloadJson(key,"auctor-seal-public-key.json");
+  } catch(error) {
+    const result=$("seal-verify-result");
+    result.className="seal-verify-result invalid";
+    result.textContent=error.message;
+  }
+}
+
 async function verifySeal(receipt) {
   const result=$("seal-verify-result");
   result.className="seal-verify-result";
