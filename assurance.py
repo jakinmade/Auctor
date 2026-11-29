@@ -59,7 +59,7 @@ HIGH_CONSEQUENCE_ACTIONS = frozenset({
     "payment.execute", "payment.send", "transfer.execute", "payout.execute",
     "trade.execute", "order.place", "limit.change", "permission.grant",
     "user.create", "data.export", "contract.change", "external.message.send",
-    "card.unfreeze", "refund.execute", "beneficiary.change",
+    "card.unfreeze", "refund.execute", "beneficiary.change", "other",
 })
 
 
