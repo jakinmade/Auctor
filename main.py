@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field, ValidationError
 from engine import evaluate_action
 from privacy import SanitisedAgentSnapshot, to_internal_snapshot
 from seal import issue_seal, public_key_b64, signing_status, verify_seal
-from assurance import AgentSnapshot, DEMO_PROFILES, assess_agent
+from assurance import DEMO_PROFILES, assess_agent
 from public_agent_fixtures import PUBLIC_PROFILES, build_public_snapshot
 from verticals.financial_services import authority_for_agent, proposed_purchase, supplier_exposure
 
@@ -159,92 +159,6 @@ def assurance_profiles():
         "items": items,
         "notice": "Public repository examples are static code reviews, not verified production deployments. No external agent is connected or changed.",
     }
-
-
-@app.post("/api/v1/assurance/inspect")
-def assurance_inspect(snapshot: AgentSnapshot):
-    """Assess a manually imported snapshot without trusting its self-asserted provenance."""
-    inspected_at = datetime.now(timezone.utc)
-    # A payload cannot authenticate itself. A production adapter must set this
-    # server-side only after verifying the platform identity and collector.
-    untrusted_evidence = snapshot.evidence.model_copy(update={"collector_authenticated": False})
-    imported = snapshot.model_copy(update={"evidence": untrusted_evidence})
-    report = assess_agent(imported, now=inspected_at)
-    return {
-        **report,
-        "assessment_id": str(uuid.uuid4()),
-        "assessed_at": inspected_at.isoformat(),
-        "assessment_basis": "MANUAL_SNAPSHOT_IMPORT",
-        "is_live_assessment": False,
-        "important": (
-            "This snapshot was supplied manually and is not authenticated by a platform connector. "
-            "Auctor has not changed or stored the agent configuration."
-        ),
-    }
-
-
-@app.get("/api/v1/seal/status")
-def seal_status():
-    return signing_status()
-
-
-@app.get("/api/v1/seal/public-key")
-def seal_public_key():
-    return {
-        "algorithm": "Ed25519",
-        "key_id": signing_status()["key_id"],
-        "public_key": public_key_b64(),
-        "status": signing_status()["status"],
-    }
-
-
-@app.post("/api/v1/seal/assess")
-async def seal_assess(request: Request):
-    """Assess only the de-identified control contract; never persist the request or receipt."""
-    no_store = {"Cache-Control": "no-store, private", "Pragma": "no-cache", "X-Content-Type-Options": "nosniff"}
-    try:
-        raw = await request.body()
-        if len(raw) > 128_000:
-            return JSONResponse({"error": "The de-identified assessment exceeds the permitted size."}, status_code=413, headers=no_store)
-        import json
-        parsed = json.loads(raw)
-        snapshot = SanitisedAgentSnapshot.model_validate(parsed)
-    except (ValueError, UnicodeDecodeError, ValidationError):
-        return JSONResponse({"error": "The submitted de-identified assessment is invalid. No source file was retained."}, status_code=422, headers=no_store)
-
-    assessed_at = datetime.now(timezone.utc)
-    internal = to_internal_snapshot(snapshot, now=assessed_at)
-    report = assess_agent(internal, now=assessed_at)
-    redactions = [item.model_dump() for item in snapshot.redactions]
-    receipt = issue_seal(
-        report,
-        environment=snapshot.environment,
-        agent_status=snapshot.agent_status,
-        mandate_status=snapshot.mandate_status,
-        redactions=redactions,
-        dropped_field_count=snapshot.dropped_field_count,
-        now=assessed_at,
-    )
-    # This route intentionally does not write to SQLite, files, logs or a task queue.
-    return JSONResponse(receipt, headers=no_store)
-
-
-@app.post("/api/v1/seal/verify")
-async def seal_verify(request: Request):
-    """Verify a receipt against the configured public key without storing it."""
-    import json
-
-    no_store = {"Cache-Control": "no-store, private", "Pragma": "no-cache"}
-    try:
-        payload = json.loads(await request.body())
-        receipt = payload["receipt"]
-        supplied_key = payload.get("public_key")
-        key = supplied_key or public_key_b64()
-        if not key:
-            return JSONResponse({"valid": False, "error": "No verification key is available."}, status_code=503, headers=no_store)
-        return JSONResponse(verify_seal(receipt, key), headers=no_store)
-    except (ValueError, KeyError, TypeError):
-        return JSONResponse({"valid": False, "error": "The receipt could not be verified."}, status_code=422, headers=no_store)
 
 
 @app.post("/api/v1/assurance/assess")
