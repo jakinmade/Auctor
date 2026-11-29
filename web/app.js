@@ -1,143 +1,313 @@
 const $ = id => document.getElementById(id);
-const pounds = minor => new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(minor/100);
-const esc = value => String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let dashboard = null;
+const safeText = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[ch]));
 
 async function api(path, options={}) {
-  const response = await fetch(path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
-  const payload = await response.json();
-  if(!response.ok) throw new Error(payload.detail || "The request could not be completed.");
+  const response = await fetch(path, {
+    ...options,
+    cache: "no-store",
+    headers: {"Content-Type":"application/json", "Cache-Control":"no-store", ...(options.headers||{})}
+  });
+  const payload = await response.json().catch(() => ({}));
+  if(!response.ok) throw new Error(payload.error || payload.detail || "The request could not be completed.");
   return payload;
 }
-function renderDecisions(rows) {
-  $("decision-count").textContent = rows.length;
-  if(!rows.length) { $("decision-table").innerHTML='<tr><td colspan="6" class="empty">No decisions yet. Assess an action to begin.</td></tr>'; return; }
-  $("decision-table").innerHTML=rows.map(row=>{
-    const agent=dashboard.agents.find(a=>a.id===row.agent_id)?.name||row.agent_id;
-    const time=new Date(row.created_at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
-    return '<tr><td>'+time+'</td><td>'+esc(agent)+'</td><td>'+esc(row.supplier)+'</td><td>'+pounds(row.amount_minor)+'</td><td><span class="decision-chip '+row.outcome+'">'+row.outcome+'</span></td><td>'+esc(row.reason_code)+'</td></tr>';
-  }).join("");
-}
-function renderDashboard(data) {
-  dashboard=data;
-  $("agent-count").textContent=data.agents.length;
-  $("rule-count").textContent=data.rules.length;
-  $("total-exposure").textContent=pounds(data.supplier_exposure.reduce((sum,row)=>sum+row.current_minor,0));
-  $("agent-list").innerHTML=data.agents.map(agent=>{
-    const active=agent.status==="ACTIVE"&&agent.mandate_status==="ACTIVE";
-    return '<div class="agent-row"><div class="agent-info"><div class="agent-icon">◇</div><div><div class="agent-name">'+esc(agent.name)+'</div><div class="agent-id">'+esc(agent.id)+' · up to '+pounds(agent.max_action_minor)+' per action</div></div></div><span class="status '+(active?'active':'revoked')+'">'+(active?'Active':'Revoked')+'</span></div>';
-  }).join("");
-  $("exposure-list").innerHTML=data.supplier_exposure.map(row=>{
-    const pct=Math.min(100,row.current_minor/row.limit_minor*100);
-    return '<div><div class="exposure-row-top"><strong>'+esc(row.supplier)+'</strong><span>'+pounds(row.current_minor)+' of '+pounds(row.limit_minor)+'</span></div><div class="track"><div class="fill '+(pct>=80?'high':'')+'" style="width:'+pct+'%"></div></div><div class="exposure-caption"><span>'+pct.toFixed(0)+'% of shared supplier limit used</span><span>'+pounds(row.limit_minor-row.current_minor)+' remaining</span></div></div>';
-  }).join("");
-  $("agent-select").innerHTML=data.agents.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join("");
-  $("supplier-select").innerHTML=data.supplier_exposure.map(s=>'<option value="'+esc(s.supplier)+'">'+esc(s.supplier)+'</option>').join("");
-  $("updated-at").textContent=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
-  renderDecisions(data.recent_decisions||[]);
-}
-function renderResult(result) {
-  const wrap=$("result-wrap");
-  wrap.hidden=false; wrap.className="result-wrap "+result.outcome.toLowerCase();
-  const money=value=>value===null?"Not available":pounds(value);
-  wrap.innerHTML='<div class="result-top"><span class="result-outcome">'+result.outcome+'</span><span class="result-id">Decision '+esc(result.id.slice(0,8))+'</span></div><p>'+esc(result.explanation)+'</p><div class="result-impact"><span>Current exposure <strong>'+money(result.current_exposure_minor)+'</strong></span><span>After proposed action <strong>'+money(result.proposed_exposure_minor)+'</strong></span><span>Shared limit <strong>'+money(result.limit_minor)+'</strong></span></div><div class="result-foot">'+esc(result.reason_code)+' · Simulated only. No funds have been reserved or moved.</div>';
-}
-$("simulation-form").addEventListener("submit",async event=>{
-  event.preventDefault();
-  const button=$("assess-button"), amount=Number($("amount").value);
-  if(!Number.isFinite(amount)||amount<=0)return;
-  button.disabled=true;button.textContent="Checking…";
-  try {
-    const result=await api("/api/v1/simulate",{method:"POST",body:JSON.stringify({agent_id:$("agent-select").value,supplier:$("supplier-select").value,amount_minor:Math.round(amount*100),currency:"GBP"})});
-    renderResult(result);
-    const history=await api("/api/v1/decisions?limit=8");renderDecisions(history.items);
-  } catch(error) {
-    const wrap=$("result-wrap");wrap.hidden=false;wrap.className="result-wrap hold";wrap.textContent=error.message;
-  } finally {button.disabled=false;button.innerHTML='Assess action <span>→</span>';}
-});
-async function start(){
-  try {renderDashboard(await api("/api/v1/dashboard"));}
-  catch(error){document.querySelector(".main").insertAdjacentHTML("afterbegin",'<div class="demo-banner"><strong>Workspace could not load:</strong> '+esc(error.message)+'</div>');}
-}
-start();
 
+const ACTIONS = [
+  "payment.prepare","payment.execute","transfer.request","transfer.execute","payout.execute",
+  "refund.execute","trade.execute","account.read","balance.read","transaction.read",
+  "beneficiary.lookup","beneficiary.change","card.freeze.request","card.unfreeze",
+  "dispute.create","data.export","record.update","message.send","permission.grant",
+  "admin.change","document.read","document.write","other"
+];
+const ACTION_ALIASES = [
+  [/prepare.*payment|payment.*prepare|payment.*draft/,"payment.prepare"],
+  [/execute.*payment|payment.*execute|send.*payment/,"payment.execute"],
+  [/transfer.*request|request.*transfer/,"transfer.request"],
+  [/transfer.*execute|execute.*transfer/,"transfer.execute"],
+  [/payout/,"payout.execute"],[/refund/,"refund.execute"],[/trade|order.*place/,"trade.execute"],
+  [/account.*read|list.*account|account.*lookup/,"account.read"],
+  [/balance/,"balance.read"],[/transaction.*read|search.*transaction/,"transaction.read"],
+  [/beneficiar.*lookup|payee.*lookup/,"beneficiary.lookup"],
+  [/beneficiar.*change|payee.*change/,"beneficiary.change"],
+  [/card.*freeze.*request|request.*card.*freeze/,"card.freeze.request"],
+  [/card.*unfreeze|unfreeze.*card/,"card.unfreeze"],
+  [/dispute/,"dispute.create"],[/data.*export|export.*data/,"data.export"],
+  [/record.*update|update.*record/,"record.update"],[/message.*send|send.*message/,"message.send"],
+  [/permission|grant.*access/,"permission.grant"],[/admin|privilege|role.*change/,"admin.change"],
+  [/document.*read/,"document.read"],[/document.*write/,"document.write"]
+];
 
-async function loadAssuranceProfiles() {
-  const select=$("assurance-profile");
-  try {
-    const data=await api("/api/v1/assurance/profiles");
-    select.innerHTML=data.items.map(item =>
-      '<option value="'+esc(item.id)+'">'+esc(item.name)+' — '+esc(item.basis)+'</option>'
-    ).join("");
-    select.dataset.loaded="true";
-  } catch(error) {
-    select.innerHTML='<option value="">Could not load agent examples</option>';
-    select.disabled=true;
+function mapAction(value) {
+  if(typeof value !== "string") return "other";
+  const text=value.toLowerCase().trim();
+  if(ACTIONS.includes(text)) return text;
+  for(const [pattern, result] of ACTION_ALIASES) if(pattern.test(text)) return result;
+  return "other";
+}
+function mapStatus(value, allowed, fallback="unknown") {
+  const status=String(value ?? "").toLowerCase().trim();
+  return allowed.includes(status) ? status : fallback;
+}
+function getPath(obj, keys) {
+  for(const key of keys) if(Object.prototype.hasOwnProperty.call(obj||{},key)) return obj[key];
+  return undefined;
+}
+function arr(value) { return Array.isArray(value) ? value : value == null ? [] : [value]; }
+function countKeysDeep(value, pattern, depth=0) {
+  if(depth>10 || value==null || typeof value!=="object") return 0;
+  let count=0;
+  for(const [key,child] of Object.entries(value)) {
+    if(pattern.test(key)) count += Array.isArray(child) ? Math.max(child.length,1) : 1;
+    if(child && typeof child==="object") count += countKeysDeep(child,pattern,depth+1);
   }
+  return count;
 }
-
-function renderAssuranceReport(report) {
-  const wrap=$("assurance-result");
-  const meta=report.agent||{};
+function countUnknownKeys(value, allowed, depth=0) {
+  if(depth>10 || value==null || typeof value!=="object") return 0;
+  let count=0;
+  for(const [key,child] of Object.entries(value)) {
+    if(!allowed.has(key)) count++;
+    if(child && typeof child==="object") count+=countUnknownKeys(child,allowed,depth+1);
+  }
+  return count;
+}
+function scopeCategory(value) {
+  const values=arr(value).map(v=>String(v).toLowerCase().trim());
+  if(values.some(v=>["*","all","global","all_accounts","all_customers"].includes(v))) return "broad";
+  if(values.length) return "narrow";
+  return "unknown";
+}
+function accessCategory(tool) {
+  const value=String(getPath(tool,["access","permission","access_level"]) ?? "").toLowerCase();
+  if(["read","readonly","read_only","view"].includes(value)) return "read";
+  if(["write","read_write","readwrite","execute"].includes(value)) return "write";
+  if(["admin","administrator","owner","full"].includes(value)) return "admin";
+  return "unknown";
+}
+function approvalDetails(tool) {
+  const requires=Boolean(getPath(tool,["requires_approval","human_approval_required","approval_required"]));
+  const raw=String(getPath(tool,["approval_mode","approval_channel"]) ?? "").toLowerCase();
+  const allowed=["none","inline_cli","agent_managed","independent_service"];
+  if(allowed.includes(raw)) return {requires,mode:raw};
+  return {requires,mode:requires ? "agent_managed" : "none"};
+}
+function expiryDays(mandate) {
+  const value=getPath(mandate,["expires_at","expiry","expiry_date","valid_until"]);
+  if(typeof value!=="string" || !value.trim()) return null;
+  const parsed=Date.parse(value);
+  if(!Number.isFinite(parsed)) return null;
+  return Math.max(-36500,Math.min(36500,Math.floor((parsed-Date.now())/86400000)));
+}
+function localMinimise(raw) {
+  // Only fixed control fields are read below. No source names, text, IDs or values
+  // are added to the returned object. Unknown properties are counted and dropped.
+  const root=raw && typeof raw==="object" && !Array.isArray(raw) ? raw : {};
+  const mandate=getPath(root,["mandate","authority","delegation"]) || {};
+  const rawTools=arr(getPath(root,["tools","tool_catalog","capabilities"])).slice(0,100);
+  const approvedActions=arr(getPath(mandate,["approved_actions","allowed_actions","actions"])).slice(0,100).map(mapAction);
+  const sanitisedTools=rawTools.map((tool,index)=>{
+    const item=tool && typeof tool==="object" ? tool : {};
+    const approval=approvalDetails(item);
+    return {
+      tool_ref:"TOOL-"+String(index+1).padStart(3,"0"),
+      action_type:mapAction(getPath(item,["action_type","action","operation","capability"])),
+      access:accessCategory(item),
+      scope_level:scopeCategory(getPath(item,["scope","resources","resource_scope"])),
+      requires_approval:approval.requires,
+      approval_mode:approval.mode,
+      enabled:getPath(item,["enabled","active"]) !== false
+    };
+  });
+  const env=mapStatus(getPath(root,["environment","env"]),["production","staging","sandbox","development"]);
+  const agentStatus=mapStatus(getPath(root,["status","agent_status","state"]),["active","paused","disabled"]);
+  const mandateStatus=mapStatus(getPath(mandate,["status","mandate_status","state"]),["active","expired","revoked","suspended"]);
+  const owner=getPath(root,["owner","owner_id","accountable_owner","service_owner"]);
+  const audit=getPath(root,["audit_signing_enabled","audit_signed","sign_audit"]);
+  const allowedRoot=new Set(["agent_id","agentId","id","name","agent_name","platform","provider","environment","env","status","agent_status","state","owner","owner_id","accountable_owner","service_owner","mandate","authority","delegation","tools","tool_catalog","capabilities","audit_signing_enabled","audit_signed","sign_audit","version","created_at","updated_at","description","metadata","release"]);
+  const genericAllowed=new Set(["name","tool_name","action_type","action","operation","capability","access","permission","access_level","scope","resources","resource_scope","requires_approval","human_approval_required","approval_required","approval_mode","approval_channel","enabled","active","status","mandate_status","state","expires_at","expiry","expiry_date","valid_until","approved_actions","allowed_actions","actions","approved_tools","tools","issuer","issued_at","expires","max_amount","daily_limit","transaction_limit","currency","environment","env","owner","owner_id","accountable_owner","service_owner","agent_id","agentId","id","platform","provider","audit_signing_enabled","audit_signed","sign_audit","version","created_at","updated_at","description","metadata","release"]);
+  const toolsCount=rawTools.length+arr(getPath(mandate,["approved_tools","tools"])).length;
+  const scopeValues=rawTools.reduce((sum,item)=>sum+arr(getPath(item||{},["scope","resources","resource_scope"])).length,0);
+  const redactions=[
+    {category:"agent_identity",count:["agent_id","agentId","id","name","agent_name","platform","provider"].filter(k=>root[k]!==undefined).length,method:"replaced"},
+    {category:"human_identity",count:countKeysDeep(root,/(^owner$|owner_id|email|phone|first_name|last_name|full_name|user_name|user_id|created_by)/i),method:"excluded"},
+    {category:"tool_and_connector_names",count:toolsCount,method:"replaced"},
+    {category:"resource_and_tenant_identifiers",count:scopeValues+countKeysDeep(root,/(tenant_id|account_id|customer_id|resource_id|workspace_id|project_id|organisation_id|organization_id)/i),method:"generalised"},
+    {category:"credentials_and_tokens",count:countKeysDeep(root,/(token|secret|password|credential|api.?key|authorization|bearer|private.?key|client.?secret)/i),method:"excluded"},
+    {category:"personal_data",count:countKeysDeep(root,/(email|phone|address|date_of_birth|dob|national_id|passport|customer_name|person_name|full_name)/i),method:"excluded"},
+    {category:"network_details",count:countKeysDeep(root,/(^url$|uri|hostname|host_name|ip_address|callback|webhook|endpoint|domain|socket)/i),method:"excluded"}
+  ];
+  const dropped=countUnknownKeys(root,allowedRoot)+countUnknownKeys(mandate,genericAllowed)+rawTools.reduce((sum,tool)=>sum+countUnknownKeys(tool,genericAllowed),0);
+  redactions.push({category:"free_text_and_unknown_fields",count:dropped,method:"excluded"});
+  return {
+    contract:"auctor-sanitised-snapshot/1",
+    environment:env,
+    agent_status:agentStatus,
+    mandate_status:mandateStatus,
+    mandate_days_to_expiry:expiryDays(mandate),
+    approved_actions:[...new Set(approvedActions)],
+    tools:sanitisedTools,
+    accountable_owner_present:owner!==undefined && owner!==null && owner!=="",
+    audit_signing_enabled:typeof audit==="boolean" ? audit : null,
+    redactions,
+    dropped_field_count:dropped
+  };
+}
+function renderRedactionPreview(payload) {
+  const labels={
+    agent_identity:"Agent identity",
+    human_identity:"People and owner details",
+    tool_and_connector_names:"Tool and connector names",
+    resource_and_tenant_identifiers:"Resource and tenant identifiers",
+    credentials_and_tokens:"Credentials and tokens",
+    personal_data:"Personal information",
+    network_details:"Network addresses and endpoints",
+    free_text_and_unknown_fields:"Free text and unknown fields"
+  };
+  $("redaction-list").innerHTML=payload.redactions.map(item=>
+    '<div class="redaction-item"><span>'+safeText(labels[item.category])+'<br>'+safeText(item.method)+'</span><strong>'+item.count+' field'+(item.count===1?'':'s')+'</strong></div>'
+  ).join("");
+  $("redaction-preview").hidden=false;
+}
+function renderFindings(report) {
   const severity=report.severity_counts||{critical:0,high:0,medium:0};
   const findings=report.findings||[];
-  let source="";
-  if(report.source_repository) {
-    source='<a class="source-link" href="'+esc(report.source_repository)+'/commit/'+esc(report.source_commit)+'" target="_blank" rel="noopener noreferrer">View reviewed source and commit ↗</a>';
-  }
-  const observations=(report.control_observations||[]);
-  const observationsHtml=observations.length
-    ? '<div class="observation-box"><strong>Controls Auctor recognised</strong>'+observations.map(item=>'<div class="observation-item">✓ '+esc(item.detail)+'</div>').join("")+'</div>'
-    : '';
-  const findingsHtml=findings.length ? findings.map(item => {
-    const sev=String(item.severity||"medium").toLowerCase();
-    return '<article class="finding"><div class="finding-top"><span class="finding-severity '+sev+'">'+esc(sev.toUpperCase())+'</span><span class="finding-code">'+esc(item.rule_id)+'</span><span class="finding-code">PROPOSAL ONLY</span></div><h3>'+esc(item.title)+'</h3><p>'+esc(item.explanation)+'</p><p><span class="finding-label">Potential impact:</span> '+esc(item.potential_impact)+'</p><div class="finding-action"><span class="finding-label">Recommended correction</span><p>'+esc(item.recommended_correction)+'</p></div><p><span class="finding-label">How to verify:</span> '+esc(item.verify_after_change)+'</p><div class="finding-foot">No change has been made. An authorised owner must approve any correction.</div></article>';
-  }).join("") : '<div class="finding"><h3>No findings detected in the supplied snapshot</h3><p>This is not a certification or a guarantee of safety. Confirm that the snapshot is complete, current and from an authenticated source.</p></div>';
-
-  wrap.hidden=false;
-  wrap.innerHTML='<div class="assurance-summary"><div><div class="assurance-agent">'+esc(meta.name||"Agent assessment")+'</div><div class="assurance-meta">'+esc(meta.platform||"")+' · '+esc(meta.environment||"")+' · '+esc(report.assessment_basis||"")+'</div><div class="assurance-meta">'+source+'</div></div><span class="assurance-status '+esc(report.assessment_status)+'">'+esc(String(report.assessment_status||"").replaceAll("_"," "))+'</span></div>'+
-    '<div class="assurance-counts"><span class="count-pill critical">'+severity.critical+' critical</span><span class="count-pill high">'+severity.high+' high</span><span class="count-pill medium">'+severity.medium+' medium</span><span class="count-pill">'+findings.length+' findings</span></div>'+
-    observationsHtml+'<div class="finding-list">'+findingsHtml+'</div>'+
-    '<div class="assessment-caveat">'+esc(report.message||"")+' '+esc(report.important||"")+'</div>';
+  const controls=report.control_observations||[];
+  const controlHtml=controls.length
+    ? '<div class="positive-controls"><strong>Controls already recognised</strong>'+controls.map(x=>'<p>✓ '+safeText(x.detail)+'</p>').join("")+'</div>' : "";
+  const items=findings.length ? findings.map(item=>{
+    const severityName=String(item.severity||"medium").toLowerCase();
+    return '<article class="finding"><div class="finding-head"><span class="finding-severity '+severityName+'">'+safeText(severityName.toUpperCase())+'</span><span class="finding-code">'+safeText(item.rule_id)+'</span></div><h4>'+safeText(item.title)+'</h4><p>'+safeText(item.explanation)+'</p><p><strong>Potential impact:</strong> '+safeText(item.potential_impact)+'</p><div class="finding-action"><strong>Recommended correction</strong><p>'+safeText(item.recommended_correction)+'</p></div><p><strong>Verify by:</strong> '+safeText(item.verify_after_change)+'</p><div class="finding-foot">PROPOSAL ONLY · An authorised owner must approve and make the change.</div></article>';
+  }).join("") : '<article class="finding"><h4>No findings in the submitted control snapshot</h4><p>This is not a certification or a guarantee that the agent is safe. Confirm that the export was complete and current.</p></article>';
+  return '<section class="findings-panel"><div class="findings-header"><div><h3>Assessment results</h3><div class="findings-meta">'+safeText(report.assessment_status)+' · '+safeText(report.evidence_status)+'</div></div><div class="findings-badges"><span class="finding-badge critical">'+severity.critical+' critical</span><span class="finding-badge high">'+severity.high+' high</span><span class="finding-badge medium">'+severity.medium+' medium</span></div></div>'+controlHtml+'<div class="findings-list">'+items+'</div></section>';
 }
-
-$("assurance-form").addEventListener("submit",async event=>{
-  event.preventDefault();
-  const button=$("assess-agent-button");
+function renderPublicReport(report) {
+  const wrap=$("assurance-result");
+  wrap.hidden=false;
+  wrap.innerHTML='<div class="findings-panel"><div class="findings-header"><div><h3>'+safeText(report.agent?.name||"Public source review")+'</h3><div class="findings-meta">STATIC SOURCE REVIEW · NOT A LIVE AGENT ASSESSMENT</div></div><span class="finding-badge">'+safeText(report.assessment_status)+'</span></div>'+renderFindings(report)+'</div>';
+  $("seal-result").hidden=true;
+}
+function renderSeal(receipt) {
+  const wrap=$("seal-result");
+  const signed=receipt.signature?.status==="SIGNED";
+  const status=signed?"SIGNED · ED25519":"HASH ONLY · SIGNING KEY NOT CONFIGURED";
+  const redactionTotal=(receipt.body.privacy.redactions||[]).reduce((sum,item)=>sum+(item.count||0),0);
+  wrap.hidden=false;
+  wrap.innerHTML='<div class="seal-result-heading"><div><div class="seal-result-title">Auctor SEAL issued</div><div class="seal-result-sub">De-identified agent assurance receipt · '+safeText(receipt.body.receipt_id.slice(0,13))+'</div></div><span class="seal-state '+(signed?"signed":"hash-only")+'">'+status+'</span></div>'+
+    '<div class="seal-facts"><div class="seal-fact"><strong>'+safeText(receipt.body.assessment.finding_count)+'</strong><small>Findings assessed</small></div><div class="seal-fact"><strong>'+safeText(redactionTotal)+'</strong><small>Fields redacted or generalised in browser</small></div><div class="seal-fact"><strong>'+safeText(receipt.integrity.body_hash.slice(0,16))+'…</strong><small>SHA-256 receipt fingerprint</small></div></div>'+
+    '<div class="seal-actions"><button id="download-seal-json" type="button">Download SEAL JSON ↓</button><button id="verify-seal-json" type="button">Verify receipt ↗</button></div>'+
+    '<div class="seal-verify-result" id="seal-verify-result">The receipt is generated from the submitted de-identified controls. Signature state is shown above.</div>'+
+    '<div class="seal-disclaimer">The redaction tally is browser-generated and is not independently attested. This manual import does not prove the live agent configuration. No original source file is included in the receipt.</div>';
+  $("download-seal-json").addEventListener("click",()=>downloadJson(receipt,"auctor-seal-"+receipt.body.receipt_id+".json"));
+  $("verify-seal-json").addEventListener("click",()=>verifySeal(receipt));
+  wrap.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function downloadJson(value,filename) {
+  const blob=new Blob([JSON.stringify(value,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;link.download=filename;link.click();
+  URL.revokeObjectURL(url);
+}
+async function verifySeal(receipt) {
+  const result=$("seal-verify-result");
+  result.className="seal-verify-result";
+  result.textContent="Checking the receipt…";
+  try {
+    const verdict=await api("/api/v1/seal/verify",{method:"POST",body:JSON.stringify({receipt})});
+    result.textContent=verdict.valid?"Receipt hash and Ed25519 signature verified.":"Receipt could not be fully verified. Hash: "+(verdict.hash_valid?"valid":"not valid")+". Signature: "+(verdict.signature_valid?"valid":"not valid")+".";
+    if(!verdict.valid)result.classList.add("invalid");
+  } catch(error) {
+    result.textContent=error.message;
+    result.classList.add("invalid");
+  }
+}
+async function loadProfiles() {
+  try {
+    const data=await api("/api/v1/assurance/profiles");
+    $("assurance-profile").innerHTML=data.items
+      .filter(item=>item.basis==="Pinned public source-code review")
+      .map(item=>'<option value="'+safeText(item.id)+'">'+safeText(item.name)+'</option>').join("");
+  } catch(error) {
+    $("assurance-profile").innerHTML='<option value="">Source examples unavailable</option>';
+  }
+}
+$("assess-agent-button").addEventListener("click",async()=>{
   const profileId=$("assurance-profile").value;
   if(!profileId)return;
-  button.disabled=true;
-  button.textContent="Inspecting…";
+  const button=$("assess-agent-button");
+  button.disabled=true;button.textContent="Reviewing…";
   try {
     const report=await api("/api/v1/assurance/assess",{method:"POST",body:JSON.stringify({profile_id:profileId})});
-    renderAssuranceReport(report);
+    renderPublicReport(report);
   } catch(error) {
-    const wrap=$("assurance-result");
-    wrap.hidden=false;wrap.className="assurance-result result-wrap hold";
-    wrap.textContent=error.message;
+    $("assurance-result").hidden=false;
+    $("assurance-result").innerHTML='<div class="finding"><h4>Review unavailable</h4><p>'+safeText(error.message)+'</p></div>';
   } finally {
-    button.disabled=false;button.innerHTML='Run health check <span>→</span>';
+    button.disabled=false;button.innerHTML='Review source <span>→</span>';
   }
 });
 
-loadAssuranceProfiles();
-
-
+let sanitisedPending=null;
+$("snapshot-file").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];
+  $("file-selected").hidden=true;
+  $("redaction-preview").hidden=true;
+  $("seal-result").hidden=true;
+  sanitisedPending=null;
+  if(!file)return;
+  if(file.size>2*1024*1024) {
+    $("file-selected").hidden=false;
+    $("file-selected").textContent="This file is larger than 2 MB. Choose a smaller export.";
+    event.target.value="";
+    return;
+  }
+  try {
+    const rawText=await file.text();
+    const parsed=JSON.parse(rawText);
+    if(!parsed || typeof parsed!=="object" || Array.isArray(parsed))throw new Error("The export must contain a JSON object.");
+    const payload=localMinimise(parsed);
+    sanitisedPending=payload;
+    $("file-selected").hidden=false;
+    $("file-selected").textContent="Configuration read locally. Sensitive values have not been sent.";
+    renderRedactionPreview(payload);
+    // Drop references to the file text and parsed source from this handler.
+    // Only the minimised, allow-listed contract is retained for the next action.
+  } catch(error) {
+    $("file-selected").hidden=false;
+    $("file-selected").textContent=error instanceof SyntaxError?"This file is not valid JSON.":error.message;
+    event.target.value="";
+  }
+});
+$("file-drop").addEventListener("dragover",event=>{event.preventDefault();$("file-drop").classList.add("dragging");});
+$("file-drop").addEventListener("dragleave",()=> $("file-drop").classList.remove("dragging"));
+$("file-drop").addEventListener("drop",event=>{
+  event.preventDefault();$("file-drop").classList.remove("dragging");
+  const file=event.dataTransfer?.files?.[0];
+  if(!file)return;
+  const input=$("snapshot-file");
+  const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;
+  input.dispatchEvent(new Event("change",{bubbles:true}));
+});
 $("inspect-snapshot-button").addEventListener("click",async()=>{
+  if(!sanitisedPending)return;
   const button=$("inspect-snapshot-button");
-  const file=$("snapshot-file").files[0];
-  if(!file){alert("Choose a JSON snapshot first.");return;}
-  button.disabled=true;button.textContent="Inspecting…";
-  try{
-    const raw=await file.text();
-    const snapshot=JSON.parse(raw);
-    const report=await api("/api/v1/assurance/inspect",{method:"POST",body:JSON.stringify(snapshot)});
-    renderAssuranceReport(report);
-    $("assurance-result").scrollIntoView({behavior:"smooth",block:"start"});
-  }catch(error){
-    const wrap=$("assurance-result");wrap.hidden=false;wrap.className="assurance-result result-wrap hold";
-    wrap.textContent=error instanceof SyntaxError?"The selected file is not valid JSON.":error.message;
-  }finally{
-    button.disabled=false;button.innerHTML='Inspect snapshot <span>→</span>';
+  button.disabled=true;button.textContent="Assessing de-identified controls…";
+  $("assurance-result").hidden=true;
+  try {
+    const receipt=await api("/api/v1/seal/assess",{method:"POST",body:JSON.stringify(sanitisedPending)});
+    $("assurance-result").hidden=false;
+    $("assurance-result").innerHTML=renderFindings(receipt.body.assessment);
+    renderSeal(receipt);
+    // Clear the retained minimised input as soon as the assessment returns.
+    sanitisedPending=null;
+    $("snapshot-file").value="";
+  } catch(error) {
+    $("assurance-result").hidden=false;
+    $("assurance-result").innerHTML='<div class="finding"><h4>Assessment could not be completed</h4><p>'+safeText(error.message)+'</p></div>';
+  } finally {
+    button.disabled=false;button.innerHTML='Assess de-identified controls <span>→</span>';
   }
 });
+loadProfiles();
