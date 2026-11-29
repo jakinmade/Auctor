@@ -159,6 +159,28 @@ def assurance_profiles():
     }
 
 
+@app.post("/api/v1/assurance/inspect")
+def assurance_inspect(snapshot: AgentSnapshot):
+    """Assess a manually imported snapshot without trusting its self-asserted provenance."""
+    inspected_at = datetime.now(timezone.utc)
+    # A payload cannot authenticate itself. A production adapter must set this
+    # server-side only after verifying the platform identity and collector.
+    untrusted_evidence = snapshot.evidence.model_copy(update={"collector_authenticated": False})
+    imported = snapshot.model_copy(update={"evidence": untrusted_evidence})
+    report = assess_agent(imported, now=inspected_at)
+    return {
+        **report,
+        "assessment_id": str(uuid.uuid4()),
+        "assessed_at": inspected_at.isoformat(),
+        "assessment_basis": "MANUAL_SNAPSHOT_IMPORT",
+        "is_live_assessment": False,
+        "important": (
+            "This snapshot was supplied manually and is not authenticated by a platform connector. "
+            "Auctor has not changed or stored the agent configuration."
+        ),
+    }
+
+
 @app.post("/api/v1/assurance/assess")
 def assurance_assess(request: AssuranceAssessRequest):
     """Assess a sample agent profile and return repair guidance only."""
