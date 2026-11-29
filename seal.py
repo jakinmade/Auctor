@@ -174,6 +174,7 @@ def issue_seal(
             "algorithm": "Ed25519",
             "key_id": None,
             "value": None,
+            "public_key": None,
         }
     else:
         signature = {
@@ -181,6 +182,7 @@ def issue_seal(
             "algorithm": "Ed25519",
             "key_id": SEAL_KEY_ID,
             "value": base64.b64encode(private.sign(signed_message)).decode("ascii"),
+            "public_key": public_key_b64(),
         }
     return {
         "format": SEAL_FORMAT,
