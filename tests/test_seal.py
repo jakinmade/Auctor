@@ -66,7 +66,7 @@ class SealTests(unittest.TestCase):
         public_key = signing_status()
         self.assertTrue(public_key["configured"])
         from seal import public_key_b64
-        verdict = verify_seal(receipt, public_key_b64())
+        verdict = verify_seal(receipt, public_key_b64(), "test-key-001")
         self.assertTrue(verdict["valid"])
         self.assertTrue(verdict["hash_valid"])
         self.assertTrue(verdict["signature_valid"])
@@ -82,8 +82,22 @@ class SealTests(unittest.TestCase):
         )
         receipt["body"]["assessment"]["status"] = "NO_FINDINGS_DETECTED"
         from seal import public_key_b64
-        verdict = verify_seal(receipt, public_key_b64())
+        verdict = verify_seal(receipt, public_key_b64(), "test-key-001")
         self.assertFalse(verdict["valid"])
+
+    def test_receipt_with_wrong_trusted_key_id_is_not_verified(self):
+        receipt = issue_seal(
+            self.sample_report(),
+            environment="staging",
+            agent_status="active",
+            mandate_status="unknown",
+            redactions=[],
+            dropped_field_count=0,
+        )
+        from seal import public_key_b64
+        verdict = verify_seal(receipt, public_key_b64(), "different-key-id")
+        self.assertFalse(verdict["valid"])
+        self.assertFalse(verdict["signature_valid"])
 
     def test_seal_contains_no_original_agent_or_resource_names(self):
         report = self.sample_report()
