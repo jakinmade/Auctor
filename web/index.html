@@ -174,6 +174,19 @@
           <input id="snapshot-file" type="file" accept=".json,application/json" aria-label="Choose agent configuration JSON">
         </div>
         <div class="file-selected" id="file-selected" hidden></div>
+        <div class="input-guidance">
+          <strong>What information does Auctor need?</strong>
+          <p>For this assessment, the useful fields are:</p>
+          <ul>
+            <li>Operating environment and agent status</li>
+            <li>Whether an accountable owner is assigned</li>
+            <li>Mandate status, expiry and approved actions</li>
+            <li>Available tools, their actions and read/write/admin access</li>
+            <li>Resource scope and human approval requirements</li>
+            <li>Whether audit signing is enabled</li>
+          </ul>
+          <p class="input-guidance-note">Do not include passwords, API keys, tokens, customer records, private prompts or endpoint URLs. Vendor export formats differ. Auctor reads recognised fields only; missing or unrecognised control information is not assumed.</p>
+        </div>
       </div>
 
       <div class="redaction-preview" id="redaction-preview" hidden>
