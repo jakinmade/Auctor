@@ -105,7 +105,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(body["assessment_status"], "REMEDIATION_REQUIRED")
         rules = {finding["rule_id"] for finding in body["findings"]}
         self.assertIn("TOOL_OUTSIDE_MANDATE", rules)
-        self.assertIn("HIGH_CONSEQUENCE_WITHOUT_APPROVAL", rules)
+        self.assertIn("APPROVAL_NOT_INDEPENDENT", rules)
         self.assertTrue(all(finding["execution"] == "PROPOSAL_ONLY" for finding in body["findings"]))
 
     def test_safr_source_review_finds_inline_approval_and_unsigned_audit(self):
