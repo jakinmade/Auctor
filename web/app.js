@@ -445,4 +445,5 @@ $("demo-download-seal").addEventListener("click",()=>{
   if(demoReceipt)downloadJson(demoReceipt,"auctor-sample-seal-"+demoReceipt.body.receipt_id+".json");
 });
 $("demo-restart").addEventListener("click",startGuidedDemo);
-\nloadProfiles();
+
+loadProfiles();
