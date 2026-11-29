@@ -87,6 +87,7 @@ class SanitisedAgentSnapshot(BaseModel):
     audit_signing_enabled: bool | None = None
     redactions: list[RedactionCount] = Field(default_factory=list, max_length=8)
     dropped_field_count: int = Field(default=0, ge=0, le=100_000)
+    demo_mode: bool = False
 
 
 def to_internal_snapshot(request: SanitisedAgentSnapshot, *, now: datetime | None = None) -> AgentSnapshot:
