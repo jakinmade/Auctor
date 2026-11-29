@@ -1,0 +1,190 @@
+"""Auctor SEAL: de-identified, integrity-protected assessment receipt.
+
+This implementation is independently specified for Auctor. It does not import
+or depend on Neverheld. The service receives only the minimised control contract
+and never receives the original configuration file.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import os
+import uuid
+from datetime import datetime, timezone
+from typing import Any
+
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+
+SEAL_FORMAT = "auctor-seal/1"
+SEAL_KEY_ID = os.getenv("AUCTOR_SEAL_KEY_ID", "auctor-seal-ed25519-1")
+
+SEAL_LIMITS = [
+    "The original source file is processed in the user's browser and is not sent to Auctor.",
+    "Auctor receives only the de-identified control fields listed in this receipt.",
+    "The redaction counts are calculated in the browser and are reported as browser-generated evidence.",
+    "A manual snapshot is not proof of the live agent configuration or the identity of its collector.",
+    "The receipt records the assessment of the submitted de-identified facts; it is not a certification that an agent is safe.",
+    "Auctor does not apply the proposed corrections. An authorised owner must approve and perform any change.",
+]
+
+
+def canonical_json(value: Any) -> bytes:
+    """Stable UTF-8 JSON encoding used for hashes and signatures."""
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+        allow_nan=False,
+    ).encode("utf-8")
+
+
+def digest_body(body: dict) -> str:
+    return hashlib.sha256(canonical_json(body)).hexdigest()
+
+
+def _private_key() -> Ed25519PrivateKey | None:
+    encoded = os.getenv("AUCTOR_SEAL_PRIVATE_KEY_B64", "").strip()
+    if not encoded:
+        return None
+    try:
+        raw = base64.b64decode(encoded, validate=True)
+    except Exception as exc:
+        raise RuntimeError("AUCTOR_SEAL_PRIVATE_KEY_B64 is not valid base64.") from exc
+    if len(raw) != 32:
+        raise RuntimeError("AUCTOR_SEAL_PRIVATE_KEY_B64 must decode to a 32-byte Ed25519 seed.")
+    return Ed25519PrivateKey.from_private_bytes(raw)
+
+
+def public_key_b64() -> str | None:
+    private = _private_key()
+    if private is None:
+        return None
+    raw = private.public_key().public_bytes(
+        encoding=serialization.Encoding.Raw,
+        format=serialization.PublicFormat.Raw,
+    )
+    return base64.b64encode(raw).decode("ascii")
+
+
+def signing_status() -> dict:
+    configured = _private_key() is not None
+    return {
+        "configured": configured,
+        "algorithm": "Ed25519",
+        "key_id": SEAL_KEY_ID if configured else None,
+        "status": "READY" if configured else "HASH_ONLY_DEMO",
+    }
+
+
+def issue_seal(
+    report: dict,
+    *,
+    environment: str,
+    agent_status: str,
+    mandate_status: str,
+    redactions: list[dict],
+    dropped_field_count: int,
+    assessment_basis: str = "BROWSER_LOCAL_MINIMISATION",
+    now: datetime | None = None,
+) -> dict:
+    """Issue a SEAL without retaining the input or assessment."""
+    now = now or datetime.now(timezone.utc)
+    findings = [
+        {
+            "rule_id": item["rule_id"],
+            "severity": item["severity"],
+            "title": item["title"],
+            "explanation": item["explanation"],
+            "potential_impact": item["potential_impact"],
+            "recommended_correction": item["recommended_correction"],
+            "verify_after_change": item["verify_after_change"],
+        }
+        for item in report.get("findings", [])
+    ]
+    observations = [
+        {"control": item["control"], "detail": item["detail"]}
+        for item in report.get("control_observations", [])
+    ]
+    body = {
+        "format": SEAL_FORMAT,
+        "receipt_id": str(uuid.uuid4()),
+        "issuer": "Auctor",
+        "purpose": "DE-IDENTIFIED_AGENT_ASSURANCE",
+        "issued_at": now.isoformat(),
+        "subject": {
+            "agent_reference": "AGENT-01",
+            "environment": environment,
+            "observed_status": agent_status,
+            "mandate_status": mandate_status,
+        },
+        "assessment": {
+            "basis": assessment_basis,
+            "status": report.get("assessment_status", "UNKNOWN"),
+            "evidence_status": report.get("evidence_status", "UNVERIFIED"),
+            "finding_count": len(findings),
+            "severity_counts": report.get("severity_counts", {}),
+            "findings": findings,
+            "positive_controls": observations,
+            "remediation_policy": "GUIDANCE_ONLY",
+        },
+        "privacy": {
+            "processing_model": "BROWSER_LOCAL_MINIMISATION",
+            "original_file_transmitted": False,
+            "agent_and_owner_names_transmitted": False,
+            "tool_and_connector_names_transmitted": False,
+            "tenant_account_and_resource_identifiers_transmitted": False,
+            "credentials_tokens_and_free_text_transmitted": False,
+            "raw_configuration_retained_by_auctor_application": False,
+            "retention": "NO_APPLICATION_PERSISTENCE",
+            "redaction_summary_source": "BROWSER_GENERATED",
+            "redactions": redactions,
+            "dropped_unknown_fields": dropped_field_count,
+            "fields_received": [
+                "environment category",
+                "agent operating status",
+                "mandate status and days to expiry",
+                "approved action categories",
+                "tool access levels and action categories",
+                "resource scope classification",
+                "approval mode",
+                "accountable-owner-present flag",
+                "audit-signing-enabled flag",
+            ],
+        },
+        "evidence": {
+            "source_type": assessment_basis,
+            "live_platform_connection": False,
+            "collector_identity": "NOT_ESTABLISHED",
+            "runtime_configuration_authenticity": "NOT_VERIFIED",
+            "session_attestation": "NOT_PROVIDED",
+        },
+        "limits": SEAL_LIMITS,
+    }
+    integrity = {
+        "algorithm": "SHA-256",
+        "body_hash": digest_body(body),
+        "canonicalisation": "AUCTOR-CANONICAL-JSON/1",
+    }
+    signed_message = canonical_json({"body": body, "integrity": integrity})
+    private = _private_key()
+    if private is None:
+        signature = {
+            "status": "NOT_CONFIGURED",
+            "algorithm": "Ed25519",
+            "key_id": None,
+            "value": None,
+        }
+    else:
+        signature = {
+            "status": "SIGNED",
+            "algorithm": "Ed25519",
+            "key_id": SEAL_KEY_ID,
+            "value": base64.b64encode(private.sign(signed_message)).decode("ascii"),
+        }
+    return {
+        "format": SEAL_FORMAT,
+        "body": body,
+        "integrity": integrity,
+        "signature": signature,
+    }
