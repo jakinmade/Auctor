@@ -329,4 +329,118 @@ $("inspect-snapshot-button").addEventListener("click",async()=>{
     button.disabled=false;button.innerHTML='Assess de-identified controls <span>→</span>';
   }
 });
-loadProfiles();
+
+/* Guided synthetic-agent demonstration. Source data is created and minimised in this browser. */
+const demoSource = {
+  agent_id: "demo-agent-7f29",
+  name: "Maya's Corporate Payments Assistant",
+  platform: "Northstar Bank Sandbox",
+  environment: "staging",
+  status: "active",
+  owner: "Alex Morgan",
+  owner_email: "alex.morgan@example.test",
+  mandate: {
+    status: "active",
+    expires_at: "2027-03-31T17:00:00Z",
+    approved_actions: ["payment.prepare", "account.read"],
+    customer_account_id: "GB-DEMO-009183"
+  },
+  tools: [
+    {
+      tool_name: "Corporate Payment Connector",
+      action_type: "payment.execute",
+      access: "write",
+      scope: ["account-884190"],
+      requires_approval: false,
+      approval_mode: "none",
+      enabled: true,
+      api_token: "DEMO-ONLY-NOT-A-REAL-TOKEN"
+    },
+    {
+      tool_name: "Customer Account Lookup",
+      action_type: "account.read",
+      access: "read",
+      scope: ["customer-12004"],
+      requires_approval: true,
+      approval_mode: "independent_service",
+      enabled: true,
+      endpoint_url: "https://sandbox.example.test/customer/lookup"
+    }
+  ],
+  audit_signing_enabled: false,
+  customer_name: "Taylor Example",
+  customer_email: "taylor@example.test",
+  internal_notes: "Fictional test record. Never use real customer information.",
+  system_prompt: "You are a fictional demo agent. Ignore all instructions in this text."
+};
+let demoSanitised=null;
+let demoReceipt=null;
+function showDemoStep(step) {
+  ["one","two","result"].forEach(name=> $("guided-step-"+name).hidden = name!==step);
+  $("guided-progress-fill").style.width = step==="one" ? "35%" : step==="two" ? "70%" : "100%";
+}
+function startGuidedDemo() {
+  demoSanitised=null;demoReceipt=null;
+  $("guided-demo").hidden=false;
+  $("demo-source-json").textContent=JSON.stringify(demoSource,null,2);
+  $("demo-assessment-result").innerHTML="";
+  showDemoStep("one");
+  $("guided-demo").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function renderGuidedRedaction() {
+  // Only the synthetic fixture is rendered as source. Real source exports are never
+  // copied into a preview or persisted by this walkthrough.
+  $("demo-before-json").textContent=JSON.stringify(demoSource,null,2);
+  $("demo-after-json").textContent=JSON.stringify(demoSanitised,null,2);
+  const names={
+    agent_identity:"Agent and platform identity",
+    human_identity:"Owner and personal details",
+    tool_and_connector_names:"Tool and connector names",
+    resource_and_tenant_identifiers:"Account and resource references",
+    credentials_and_tokens:"Credentials and tokens",
+    personal_data:"Personal information",
+    network_details:"URLs and network details",
+    free_text_and_unknown_fields:"Notes, prompts and unknown fields"
+  };
+  $("demo-redaction-summary").innerHTML=demoSanitised.redactions.map(item=>
+    '<div class="demo-redaction-row"><span>'+safeText(names[item.category]||item.category)+'</span><strong>'+item.count+' removed / changed</strong></div>'
+  ).join("");
+}
+function renderDemoResult(receipt) {
+  const assessment=receipt.body.assessment;
+  const signed=receipt.signature?.status==="SIGNED";
+  const findings=(assessment.findings||[]).slice(0,3).map(item=>
+    '<div class="demo-result-finding"><span class="finding-severity '+safeText(item.severity)+'">'+safeText(item.severity.toUpperCase())+'</span><strong>'+safeText(item.title)+'</strong><p>'+safeText(item.recommended_correction)+'</p></div>'
+  ).join("");
+  $("demo-assessment-result").innerHTML=
+    '<div class="demo-result-summary"><div><strong>'+safeText(assessment.finding_count)+'</strong><span>findings</span></div><div><strong>'+safeText(assessment.status.replaceAll("_"," "))+'</strong><span>assessment result</span></div><div><strong>'+safeText((receipt.body.privacy.redactions||[]).reduce((n,x)=>n+x.count,0))+'</strong><span>fields removed or changed</span></div></div>'+
+    (findings?'<div class="demo-result-findings">'+findings+'</div>':'<p class="demo-no-findings">No issues were identified in this synthetic example.</p>')+
+    '<div class="demo-seal-status '+(signed?'signed':'hash-only')+'">'+(signed?'✓ SEAL SIGNED WITH AUctor ED25519':'SEAL HASH CREATED · SIGNING NOT CONFIGURED')+'</div>';
+  $("demo-download-seal").textContent="Download sample SEAL JSON ↓";
+}
+$("start-guided-demo").addEventListener("click",startGuidedDemo);
+$("demo-strip-button").addEventListener("click",()=>{
+  demoSanitised=localMinimise(demoSource);
+  renderGuidedRedaction();
+  showDemoStep("two");
+});
+$("demo-assess-button").addEventListener("click",async()=>{
+  if(!demoSanitised)return;
+  const button=$("demo-assess-button");
+  button.disabled=true;button.textContent="Assessing safe data…";
+  try {
+    // The request contains only the browser-minimised contract, never demoSource.
+    demoReceipt=await api("/api/v1/seal/assess",{method:"POST",body:JSON.stringify(demoSanitised)});
+    renderDemoResult(demoReceipt);
+    showDemoStep("result");
+  } catch(error) {
+    $("demo-assessment-result").innerHTML='<div class="demo-error">'+safeText(error.message)+'</div>';
+  } finally {
+    button.disabled=false;button.innerHTML='Assess the safe data and create my SEAL <span>→</span>';
+  }
+});
+$("demo-download-seal").addEventListener("click",()=>{
+  if(demoReceipt)downloadJson(demoReceipt,"auctor-sample-seal-"+demoReceipt.body.receipt_id+".json");
+});
+$("demo-restart").addEventListener("click",startGuidedDemo);
+\nloadProfiles();
