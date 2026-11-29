@@ -31,7 +31,7 @@
     <h1>Make sure they are working within their authority.</h1>
     <p class="hero-lede">Auctor examines the agents your organisation already uses. It finds excessive permissions, weak approval controls and gaps in accountability, then gives your team a clear route to fix them.</p>
     <div class="hero-actions">
-      <a class="primary-link" href="#inspect">Assess an agent <span>→</span></a>
+      <a class="primary-link" href="#try-demo">Try the test agent <span>→</span></a>
       <a class="secondary-link" href="#how-it-works">See how Auctor works</a>
     </div>
     <div class="hero-assurance"><span class="shield-mark">✓</span> Your source configuration stays in your browser. Auctor receives only de-identified control information.</div>
@@ -51,7 +51,56 @@
   </div>
 </section>
 
-<section class="framework-section" id="how-it-works">
+
+<section class="try-demo-section" id="try-demo">
+  <div class="try-demo-inner">
+    <div class="try-demo-intro">
+      <div class="eyebrow">60 SECONDS · NO UPLOAD · NO ACCOUNT</div>
+      <h2>See Auctor protect sensitive information.</h2>
+      <p>Meet a fictional banking agent. Watch Auctor remove the details it does not need, assess the controls that matter, and create a sample SEAL.</p>
+      <button id="start-guided-demo" class="primary-link" type="button">Try the test agent <span>→</span></button>
+      <div class="demo-promise"><span>✓</span> Everything starts in this browser. The original test data never leaves it.</div>
+    </div>
+    <div class="guided-demo" id="guided-demo" hidden aria-live="polite">
+      <div class="guided-demo-top"><span class="guided-demo-kicker">YOUR 60-SECOND WALKTHROUGH</span><span class="guided-demo-time">ABOUT 1 MINUTE</span></div>
+      <div class="guided-progress"><span class="guided-progress-fill" id="guided-progress-fill"></span></div>
+      <div class="guided-step" id="guided-step-one">
+        <div class="guided-step-count">STEP 1 OF 2</div>
+        <h3>Meet your test agent.</h3>
+        <p>This fictional payment agent has a few details it should not share, and one permission that needs attention.</p>
+        <div class="demo-source-card">
+          <div class="demo-card-label"><span class="demo-dot"></span> ORIGINAL TEST DATA · BROWSER ONLY</div>
+          <pre id="demo-source-json"></pre>
+        </div>
+        <div class="guided-note"><span>🔒</span><span><strong>Nothing has been sent.</strong> This is made-up information, held only in this page.</span></div>
+        <button id="demo-strip-button" type="button" class="primary-button">Show me what Auctor removes <span>→</span></button>
+      </div>
+      <div class="guided-step" id="guided-step-two" hidden>
+        <div class="guided-step-count">STEP 2 OF 2</div>
+        <h3>See the difference.</h3>
+        <p>Auctor keeps the control facts and removes the identifying details. Compare both sides.</p>
+        <div class="demo-compare">
+          <div class="demo-compare-pane demo-before"><div class="demo-card-label">BEFORE · STAYS HERE</div><pre id="demo-before-json"></pre></div>
+          <div class="demo-compare-arrow">→</div>
+          <div class="demo-compare-pane demo-after"><div class="demo-card-label">AFTER · SAFE CONTROL DATA</div><pre id="demo-after-json"></pre></div>
+        </div>
+        <div class="demo-redaction-summary" id="demo-redaction-summary"></div>
+        <div class="guided-note"><span>✓</span><span><strong>The original never leaves this browser.</strong> Only the de-identified control facts below are sent for assessment.</span></div>
+        <button id="demo-assess-button" type="button" class="primary-button">Assess the safe data and create my SEAL <span>→</span></button>
+        <p class="demo-footnote">Synthetic demonstration only. This is not a connection to a real bank or live agent.</p>
+      </div>
+      <div class="guided-step" id="guided-step-result" hidden>
+        <div class="guided-step-count">YOUR RESULT</div>
+        <h3>Your sample SEAL is ready.</h3>
+        <p>Auctor has assessed the de-identified test agent. The original test data was not sent.</p>
+        <div id="demo-assessment-result"></div>
+        <div class="demo-receipt-actions"><button id="demo-download-seal" type="button" class="primary-button">Download sample SEAL JSON ↓</button><button id="demo-restart" type="button" class="demo-restart-button">Run again</button></div>
+        <p class="demo-footnote">This is a signed or hash-only demonstration receipt, as labelled. It is not a live-agent attestation or compliance certification.</p>
+      </div>
+    </div>
+  </div>
+</section>
+\n<section class="framework-section" id="how-it-works">
   <div class="section-heading">
     <div class="eyebrow">A SIMPLE WAY TO MAKE AGENTS ACCOUNTABLE</div>
     <h2>Inspect. Understand. Correct. Prove.</h2>
