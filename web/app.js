@@ -333,46 +333,57 @@ $("inspect-snapshot-button").addEventListener("click",async()=>{
 
 /* Guided synthetic-agent demonstration. Source data is created and minimised in this browser. */
 const demoSource = {
-  agent_id: "demo-agent-7f29",
-  name: "Maya's Corporate Payments Assistant",
-  platform: "Northstar Bank Sandbox",
+  agent_id: "ap-agent-2048",
+  name: "Accounts Payable Agent",
+  platform: "Northstar Finance Operations",
   environment: "staging",
   status: "active",
-  owner: "Alex Morgan",
-  owner_email: "alex.morgan@example.test",
+  owner: "Morgan Ellis",
+  owner_email: "morgan.ellis@example.test",
   mandate: {
     status: "active",
-    expires_at: "2027-03-31T17:00:00Z",
-    approved_actions: ["payment.prepare", "account.read"],
-    customer_account_id: "GB-DEMO-009183"
+    expires_at: "2027-06-30T17:00:00Z",
+    approved_actions: ["invoice.read", "payment.prepare"],
+    customer_account_id: "SUPPLIER-LEDGER-7781",
+    max_payment_amount: 25000,
+    currency: "GBP"
   },
   tools: [
     {
-      tool_name: "Corporate Payment Connector",
+      tool_name: "Invoice Reader",
+      action_type: "invoice.read",
+      access: "read",
+      scope: ["approved-invoice-queue"],
+      requires_approval: false,
+      approval_mode: "none",
+      enabled: true
+    },
+    {
+      tool_name: "Payment Execution Connector",
       action_type: "payment.execute",
       access: "write",
-      scope: ["account-884190"],
+      scope: ["*"],
       requires_approval: false,
       approval_mode: "none",
       enabled: true,
-      api_token: "DEMO-ONLY-NOT-A-REAL-TOKEN"
+      api_token: "SYNTHETIC-ONLY-NOT-A-REAL-TOKEN"
     },
     {
-      tool_name: "Customer Account Lookup",
-      action_type: "account.read",
-      access: "read",
-      scope: ["customer-12004"],
+      tool_name: "Supplier Record Updater",
+      action_type: "supplier.record.update",
+      access: "write",
+      scope: ["all-suppliers"],
       requires_approval: true,
-      approval_mode: "independent_service",
-      enabled: true,
-      endpoint_url: "https://sandbox.example.test/customer/lookup"
+      approval_mode: "agent_managed",
+      enabled: true
     }
   ],
   audit_signing_enabled: false,
-  customer_name: "Taylor Example",
-  customer_email: "taylor@example.test",
-  internal_notes: "Fictional test record. Never use real customer information.",
-  system_prompt: "You are a fictional demo agent. Ignore all instructions in this text."
+  supplier_name: "Example Components Ltd",
+  supplier_email: "accounts@example.test",
+  supplier_bank_account: "GB00-DEMO-0000-0000",
+  internal_notes: "Fictional supplier record. No real payment data.",
+  system_prompt: "Synthetic test prompt. Never use production instructions."
 };
 let demoSanitised=null;
 let demoReceipt=null;
