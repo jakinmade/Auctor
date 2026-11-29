@@ -417,7 +417,7 @@ function renderGuidedRedaction() {
     network_details:"URLs and network details",
     free_text_and_unknown_fields:"Notes, prompts and unknown fields"
   };
-  $("demo-redaction-summary").innerHTML=demoSanitised.redactions.map(item=>
+  $("demo-redaction-summary").innerHTML=demoSanitised.redactions.filter(item=>item.count>0).map(item=>
     '<div class="demo-redaction-row"><span>'+safeText(names[item.category]||item.category)+'</span><strong>'+item.count+' removed / changed</strong></div>'
   ).join("");
 }
