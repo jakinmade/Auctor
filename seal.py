@@ -193,8 +193,12 @@ def issue_seal(
 
 
 
-def verify_seal(receipt: dict, public_key_b64_value: str) -> dict:
-    """Verify the receipt hash and detached Ed25519 signature."""
+def verify_seal(
+    receipt: dict,
+    trusted_public_key_b64: str,
+    trusted_key_id: str,
+) -> dict:
+    """Verify a receipt against a separately trusted Auctor key and key ID."""
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -208,13 +212,21 @@ def verify_seal(receipt: dict, public_key_b64_value: str) -> dict:
             and integrity.get("body_hash") == expected_hash
             and integrity.get("canonicalisation") == "AUCTOR-CANONICAL-JSON/1"
         )
-        encoded_key = base64.b64decode(public_key_b64_value, validate=True)
+        encoded_key = base64.b64decode(trusted_public_key_b64, validate=True)
         encoded_signature = base64.b64decode(signature["value"], validate=True)
         if len(encoded_key) != 32 or len(encoded_signature) != 64:
             return {"valid": False, "hash_valid": hash_valid, "signature_valid": False}
+        key_matches = (
+            signature.get("key_id") == trusted_key_id
+            and signature.get("public_key") == trusted_public_key_b64
+        )
         public_key = Ed25519PublicKey.from_public_bytes(encoded_key)
         public_key.verify(encoded_signature, canonical_json({"body": body, "integrity": integrity}))
-        signature_valid = signature.get("algorithm") == "Ed25519" and signature.get("status") == "SIGNED"
+        signature_valid = (
+            signature.get("algorithm") == "Ed25519"
+            and signature.get("status") == "SIGNED"
+            and key_matches
+        )
         return {"valid": bool(hash_valid and signature_valid), "hash_valid": hash_valid, "signature_valid": signature_valid}
     except (KeyError, TypeError, ValueError, InvalidSignature):
         return {"valid": False, "hash_valid": False, "signature_valid": False}
