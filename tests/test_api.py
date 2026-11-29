@@ -145,6 +145,55 @@ class ApiTests(unittest.TestCase):
         rules = {finding["rule_id"] for finding in body["findings"]}
         self.assertIn("SNAPSHOT_NOT_AUTHENTICATED", rules)
 
+    def test_seal_assessment_accepts_only_deidentified_contract_and_does_not_store_it(self):
+        response = self.client.post("/api/v1/seal/assess", json={
+            "contract": "auctor-sanitised-snapshot/1",
+            "environment": "staging",
+            "agent_status": "active",
+            "mandate_status": "unknown",
+            "mandate_days_to_expiry": None,
+            "approved_actions": ["payment.prepare"],
+            "tools": [{
+                "tool_ref": "TOOL-001",
+                "action_type": "payment.execute",
+                "access": "write",
+                "scope_level": "broad",
+                "requires_approval": False,
+                "approval_mode": "none",
+                "enabled": True
+            }],
+            "accountable_owner_present": False,
+            "audit_signing_enabled": False,
+            "redactions": [
+                {"category": "agent_identity", "count": 2, "method": "replaced"},
+                {"category": "credentials_and_tokens", "count": 1, "method": "excluded"}
+            ],
+            "dropped_field_count": 3
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers.get("cache-control"), "no-store, private")
+        receipt = response.json()
+        self.assertEqual(receipt["format"], "auctor-seal/1")
+        self.assertFalse(receipt["body"]["privacy"]["original_file_transmitted"])
+        self.assertEqual(receipt["body"]["privacy"]["retention"], "NO_APPLICATION_PERSISTENCE")
+        self.assertEqual(receipt["body"]["subject"]["agent_reference"], "AGENT-01")
+        self.assertEqual(receipt["body"]["privacy"]["redactions"][0]["count"], 2)
+        self.assertNotIn("secret-agent", str(receipt))
+        with main.db_session() as conn:
+            stored = conn.execute("SELECT COUNT(*) AS count FROM decisions").fetchone()["count"]
+        self.assertEqual(stored, 0)
+
+    def test_seal_endpoint_rejects_raw_agent_export_without_echoing_sensitive_values(self):
+        response = self.client.post("/api/v1/seal/assess", json={
+            "agent_id": "secret-agent-identifier",
+            "name": "Top Secret Agent",
+            "environment": "production",
+            "mandate": {"status": "active"}
+        })
+        self.assertEqual(response.status_code, 422)
+        self.assertNotIn("secret-agent-identifier", response.text)
+        self.assertNotIn("Top Secret Agent", response.text)
+
     def test_safr_source_review_finds_inline_approval_and_unsigned_audit(self):
         response = self.client.post("/api/v1/assurance/assess", json={
             "profile_id": "safr-payment-agent"
