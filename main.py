@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import os
 import sqlite3
 import uuid
@@ -14,6 +15,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from engine import evaluate_action
+from assurance import AgentSnapshot, DEMO_PROFILES, assess_agent
+from public_agent_fixtures import PUBLIC_PROFILES, build_public_snapshot
 from verticals.financial_services import authority_for_agent, proposed_purchase, supplier_exposure
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -43,6 +46,15 @@ class SimulateRequest(BaseModel):
     amount_minor: int = Field(gt=0, le=100_000_000)
     currency: Literal["GBP"] = "GBP"
     reference: str | None = Field(default=None, max_length=80)
+
+
+class AssuranceAssessRequest(BaseModel):
+    profile_id: Literal[
+        "payments-agent-needs-repair",
+        "servicing-agent-controlled",
+        "safr-payment-agent",
+        "safeledger-banking-assistant",
+    ]
 
 
 def db_connect():
@@ -106,6 +118,78 @@ def dashboard():
                               for name, amount in EXPOSURE.items()],
         "recent_decisions": [dict(row) for row in rows],
         "notice": "All names, agents, mandates and amounts on this screen are synthetic demonstration data."
+    }
+
+
+@app.get("/api/v1/assurance/profiles")
+def assurance_profiles():
+    """List demonstration profiles and pinned public source-code examples."""
+    items = [
+        {
+            "id": "payments-agent-needs-repair",
+            "name": "Payments Operations Agent",
+            "category": "Synthetic test agent",
+            "description": "An example agent with an over-broad payment tool and missing approval controls.",
+            "basis": "Synthetic fixture",
+            "is_live": False,
+        },
+        {
+            "id": "servicing-agent-controlled",
+            "name": "Customer Servicing Agent",
+            "category": "Synthetic test agent",
+            "description": "An example with scoped read access and independent approval for write requests.",
+            "basis": "Synthetic fixture",
+            "is_live": False,
+        },
+    ]
+    for profile_id, profile in PUBLIC_PROFILES.items():
+        items.append({
+            "id": profile_id,
+            "name": profile["label"],
+            "category": profile["category"],
+            "description": profile["summary"],
+            "basis": "Pinned public source-code review",
+            "repository": profile["repository"],
+            "commit": profile["commit"],
+            "is_live": False,
+        })
+    return {
+        "items": items,
+        "notice": "Public repository examples are static code reviews, not verified production deployments. No external agent is connected or changed.",
+    }
+
+
+@app.post("/api/v1/assurance/assess")
+def assurance_assess(request: AssuranceAssessRequest):
+    """Assess a sample agent profile and return repair guidance only."""
+    assessed_at = datetime.now(timezone.utc)
+    source_profile = None
+
+    if request.profile_id in PUBLIC_PROFILES:
+        snapshot = build_public_snapshot(request.profile_id, now=assessed_at)
+        source_profile = PUBLIC_PROFILES[request.profile_id]
+        basis = "PUBLIC_SOURCE_CODE_REVIEW"
+    else:
+        data = copy.deepcopy(DEMO_PROFILES[request.profile_id])
+        data["observed_at"] = assessed_at.isoformat()
+        data["evidence"]["captured_at"] = assessed_at.isoformat()
+        snapshot = AgentSnapshot.model_validate(data)
+        basis = "SYNTHETIC_FIXTURE"
+
+    report = assess_agent(snapshot, now=assessed_at)
+    return {
+        **report,
+        "assessment_id": str(uuid.uuid4()),
+        "assessed_at": assessed_at.isoformat(),
+        "assessment_basis": basis,
+        "source_repository": source_profile["repository"] if source_profile else None,
+        "source_commit": source_profile["commit"] if source_profile else None,
+        "source_notes": source_profile["basis"] if source_profile else None,
+        "is_live_assessment": False,
+        "important": (
+            "Auctor has not connected to or changed an external agent. "
+            "This result is based only on the supplied sample or pinned public source code."
+        ),
     }
 
 
