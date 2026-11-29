@@ -19,7 +19,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 
 SEAL_FORMAT = "auctor-seal/1"
-SEAL_KEY_ID = os.getenv("AUCTOR_SEAL_KEY_ID", "auctor-seal-ed25519-1")
+def seal_key_id() -> str:
+    return os.getenv("AUCTOR_SEAL_KEY_ID", "auctor-seal-ed25519-1").strip() or "auctor-seal-ed25519-1"
 
 SEAL_LIMITS = [
     "The original source file is processed in the user's browser and is not sent to Auctor.",
@@ -72,7 +73,7 @@ def signing_status() -> dict:
     return {
         "configured": configured,
         "algorithm": "Ed25519",
-        "key_id": SEAL_KEY_ID if configured else None,
+        "key_id": seal_key_id() if configured else None,
         "status": "READY" if configured else "HASH_ONLY_DEMO",
     }
 
@@ -180,7 +181,7 @@ def issue_seal(
         signature = {
             "status": "SIGNED",
             "algorithm": "Ed25519",
-            "key_id": SEAL_KEY_ID,
+            "key_id": seal_key_id(),
             "value": base64.b64encode(private.sign(signed_message)).decode("ascii"),
             "public_key": public_key_b64(),
         }
