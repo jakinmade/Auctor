@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import os
+import sqlite3
+import uuid
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from engine import AgentAuthority, Exposure, ProposedAction, evaluate_action
+
+BASE_DIR = Path(__file__).resolve().parent
+DB_PATH = Path(os.getenv("AUCTOR_DB_PATH", "/tmp/auctor-demo.sqlite3"))
+NOW = datetime.now(timezone.utc)
+
+app = FastAPI(title="Auctor", description="Deterministic authority and exposure control for AI agents.", version="0.1.0")
+PRINCIPAL = {"id": "demo-principal", "name": "Northstar Financial (Demo)", "supplier_limit_minor": 1_000_000, "currency": "GBP"}
+AGENTS = {
+    "agent-procurement-01": {"name": "Procurement Agent 01", "max_action_minor": 250_000, "status": "ACTIVE", "mandate_status": "ACTIVE", "expires_at": NOW + timedelta(days=90), "allowed_suppliers": ["Apex Payments", "Northstar Supplies"]},
+    "agent-procurement-02": {"name": "Procurement Agent 02", "max_action_minor": 200_000, "status": "ACTIVE", "mandate_status": "ACTIVE", "expires_at": NOW + timedelta(days=45), "allowed_suppliers": ["Apex Payments", "Northstar Supplies"]},
+    "agent-expired-03": {"name": "Legacy Agent 03", "max_action_minor": 300_000, "status": "ACTIVE", "mandate_status": "REVOKED", "expires_at": NOW - timedelta(days=2), "allowed_suppliers": ["Apex Payments"]},
+}
+# Synthetic fixtures only. A live deployment must use institution-authoritative feeds.
+EXPOSURE = {"Apex Payments": 875_000, "Northstar Supplies": 420_000}
+RULES = [
+    {"id": "ACT-001", "label": "An agent must stay within its own limit.", "explanation": "One purchase cannot be greater than the amount approved for that agent."},
+    {"id": "SUP-001", "label": "Agents share the supplier limit.", "explanation": "All participating agents together must stay within the supplier's approved limit."},
+    {"id": "AUTH-001", "label": "Only active mandates can be used.", "explanation": "The agent must have current authority that has not expired or been revoked."},
+    {"id": "EVD-001", "label": "Required evidence must be current.", "explanation": "If exposure evidence is missing, out of scope or stale, the decision is HOLD."},
+]
+
+
+class SimulateRequest(BaseModel):
+    agent_id: str = Field(min_length=1, max_length=80)
+    supplier: str = Field(min_length=2, max_length=100)
+    amount_minor: int = Field(gt=0, le=100_000_000)
+    currency: Literal["GBP"] = "GBP"
+    reference: str | None = Field(default=None, max_length=80)
+
+
+def db_connect():
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH, timeout=10)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def initialise_db():
+    with db_connect() as conn:
+        conn.execute("""CREATE TABLE IF NOT EXISTS decisions (
+            id TEXT PRIMARY KEY, agent_id TEXT NOT NULL, supplier TEXT NOT NULL,
+            amount_minor INTEGER NOT NULL, currency TEXT NOT NULL, outcome TEXT NOT NULL,
+            reason_code TEXT NOT NULL, plain_english TEXT NOT NULL,
+            created_at TEXT NOT NULL, reference TEXT)""")
+
+
+initialise_db()
+app.mount("/assets", StaticFiles(directory=BASE_DIR / "web"), name="assets")
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse(BASE_DIR / "web" / "index.html")
+
+
+@app.get("/api/v1/health")
+def health():
+    return {"status": "ok", "service": "auctor", "version": app.version}
+
+
+@app.get("/api/v1/dashboard")
+def dashboard():
+    with db_connect() as conn:
+        rows = conn.execute("SELECT * FROM decisions ORDER BY created_at DESC LIMIT 8").fetchall()
+    return {
+        "demo": True, "principal": PRINCIPAL,
+        "agents": [{"id": key, "name": value["name"], "status": value["status"],
+                    "mandate_status": value["mandate_status"], "max_action_minor": value["max_action_minor"],
+                    "expires_at": value["expires_at"].isoformat()} for key, value in AGENTS.items()],
+        "rules": RULES,
+        "supplier_exposure": [{"supplier": name, "current_minor": amount,
+                               "limit_minor": PRINCIPAL["supplier_limit_minor"], "currency": "GBP"}
+                              for name, amount in EXPOSURE.items()],
+        "recent_decisions": [dict(row) for row in rows],
+        "notice": "All names, agents, mandates and amounts on this screen are synthetic demonstration data."
+    }
+
+
+@app.post("/api/v1/simulate")
+def simulate(request: SimulateRequest):
+    agent_data = AGENTS.get(request.agent_id)
+    authority = None
+    if agent_data:
+        authority = AgentAuthority(
+            agent_id=request.agent_id, principal_id=PRINCIPAL["id"],
+            status=agent_data["status"], mandate_status=agent_data["mandate_status"],
+            mandate_expires_at=agent_data["expires_at"], max_action_minor=agent_data["max_action_minor"],
+            allowed_suppliers=frozenset(agent_data["allowed_suppliers"]),
+        )
+    current = EXPOSURE.get(request.supplier)
+    exposure = Exposure(PRINCIPAL["id"], request.supplier, "GBP", current,
+                        PRINCIPAL["supplier_limit_minor"], NOW) if current is not None else None
+    action = ProposedAction(PRINCIPAL["id"], request.agent_id, request.supplier, request.amount_minor, request.currency)
+    decision = evaluate_action(action, authority, exposure, now=NOW)
+    decision_id, created_at = str(uuid.uuid4()), datetime.now(timezone.utc).isoformat()
+    with db_connect() as conn:
+        conn.execute(
+            """INSERT INTO decisions
+            (id, agent_id, supplier, amount_minor, currency, outcome, reason_code, plain_english, created_at, reference)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (decision_id, request.agent_id, request.supplier, request.amount_minor, request.currency,
+             decision.outcome, decision.reason_code, decision.plain_english, created_at, request.reference),
+        )
+    return {
+        "id": decision_id, "simulated": True, "outcome": decision.outcome,
+        "reason_code": decision.reason_code, "explanation": decision.plain_english,
+        "current_exposure_minor": decision.current_exposure_minor,
+        "proposed_exposure_minor": decision.proposed_exposure_minor,
+        "limit_minor": decision.limit_minor, "currency": decision.currency,
+        "created_at": created_at,
+        "important": "Simulation only. This does not reserve funds, authorise a payment or connect to a live financial institution."
+    }
+
+
+@app.get("/api/v1/decisions")
+def decisions(limit: int = 20):
+    if limit < 1 or limit > 100:
+        raise HTTPException(status_code=422, detail="Limit must be between 1 and 100.")
+    with db_connect() as conn:
+        rows = conn.execute("SELECT * FROM decisions ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
+    return {"items": [dict(row) for row in rows], "simulated": True}
