@@ -146,6 +146,40 @@ class ApiTests(unittest.TestCase):
             stored = conn.execute("SELECT COUNT(*) AS count FROM decisions").fetchone()["count"]
         self.assertEqual(stored, 0)
 
+
+    def test_synthetic_demo_seal_is_explicitly_marked_and_not_persisted(self):
+        response = self.client.post("/api/v1/seal/assess", json={
+            "contract": "auctor-sanitised-snapshot/1",
+            "environment": "staging",
+            "agent_status": "active",
+            "mandate_status": "active",
+            "approved_actions": ["payment.prepare", "account.read"],
+            "tools": [{
+                "tool_ref": "TOOL-001",
+                "action_type": "payment.execute",
+                "access": "write",
+                "scope_level": "narrow",
+                "requires_approval": False,
+                "approval_mode": "none",
+                "enabled": True
+            }],
+            "accountable_owner_present": True,
+            "audit_signing_enabled": False,
+            "redactions": [{"category": "credentials_and_tokens", "count": 1, "method": "excluded"}],
+            "dropped_field_count": 1,
+            "demo_mode": True
+        })
+        self.assertEqual(response.status_code, 200)
+        receipt = response.json()
+        self.assertEqual(receipt["body"]["purpose"], "SYNTHETIC_DEMONSTRATION_ONLY")
+        self.assertTrue(receipt["body"]["demonstration"]["is_demo"])
+        self.assertEqual(receipt["body"]["demonstration"]["label"], "SYNTHETIC DEMONSTRATION ONLY")
+        self.assertEqual(receipt["body"]["assessment"]["basis"], "SYNTHETIC_TEST_AGENT_DEMONSTRATION")
+        self.assertNotIn("Taylor Example", str(receipt))
+        with main.db_session() as conn:
+            stored = conn.execute("SELECT COUNT(*) AS count FROM decisions").fetchone()["count"]
+        self.assertEqual(stored, 0)
+
     def test_legacy_raw_snapshot_endpoint_is_not_exposed(self):
         response = self.client.post("/api/v1/assurance/inspect", json={"name": "private-agent"})
         self.assertEqual(response.status_code, 404)
