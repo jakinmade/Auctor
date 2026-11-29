@@ -178,7 +178,7 @@ function renderRedactionPreview(payload) {
 function renderFindings(report) {
   const severity=report.severity_counts||{critical:0,high:0,medium:0};
   const findings=report.findings||[];
-  const controls=report.control_observations||[];
+  const controls=report.control_observations||report.positive_controls||[];
   const controlHtml=controls.length
     ? '<div class="positive-controls"><strong>Controls already recognised</strong>'+controls.map(x=>'<p>✓ '+safeText(x.detail)+'</p>').join("")+'</div>' : "";
   const items=findings.length ? findings.map(item=>{
