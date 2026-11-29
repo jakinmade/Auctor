@@ -232,11 +232,17 @@ def assess_agent(snapshot: AgentSnapshot, *, now: datetime | None = None) -> dic
             "Assign an accountable owner for this agent and its delegated authority.",
             "Confirm owner identity from the organisation's identity or service register.")
 
-    if snapshot.environment == "production" and snapshot.audit_signing_enabled is False:
-        add("AUDIT_SIGNING_DISABLED", "high", "Decision records are not signed",
-            "The production configuration explicitly disables audit signing.",
-            "An operator may be unable to prove that an audit record has not been altered.",
-            "Enable protected signing with keys held outside the agent process, and define key rotation and verification.",
+    has_financial_actions = any(
+        tool.enabled and tool.action_type.casefold().startswith(
+            ("payment.", "transfer.", "payout.", "trade.")
+        )
+        for tool in snapshot.tools
+    )
+    if has_financial_actions and snapshot.audit_signing_enabled is False:
+        add("AUDIT_SIGNING_DISABLED", "medium", "Financial action records are not signed",
+            "The inspected configuration explicitly disables audit signing.",
+            "The organisation may have difficulty proving that a recorded agent decision or action history has not been altered.",
+            "Enable protected signing with keys held outside the agent process, and define key rotation and independent verification.",
             "Verify signatures independently and test that altered records fail verification.")
 
     critical = sum(f["severity"] == "critical" for f in findings)
