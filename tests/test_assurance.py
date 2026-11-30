@@ -44,6 +44,23 @@ class PublicSourceAssessmentTests(unittest.TestCase):
         finding = next(f for f in report["findings"] if f["rule_id"] == "MANDATE_EXPIRED")
         self.assertEqual(finding["severity"], "critical")
 
+    def test_pre_live_review_does_not_claim_runtime_freshness_or_authenticity(self):
+        from assurance import DEMO_PROFILES
+        snapshot = AgentSnapshot.model_validate(DEMO_PROFILES["payments-agent-needs-repair"])
+        snapshot.status = "disabled"
+        snapshot.evidence.collector_authenticated = False
+        snapshot.evidence.captured_at = None
+        report = assess_agent(snapshot, now=NOW, stage="pre_live")
+        rules = self.rule_ids(report)
+        self.assertEqual(report["assessment_stage"], "PRE_LIVE")
+        self.assertEqual(report["assessment_status"], "READINESS_GAPS")
+        self.assertEqual(report["evidence_status"], "PROPOSED_CONFIGURATION_NOT_RUNTIME_VERIFIED")
+        self.assertIn("TOOL_OUTSIDE_MANDATE", rules)
+        self.assertIn("HIGH_CONSEQUENCE_WITHOUT_APPROVAL", rules)
+        self.assertNotIn("AGENT_NOT_ACTIVE", rules)
+        self.assertNotIn("SNAPSHOT_NOT_AUTHENTICATED", rules)
+        self.assertNotIn("SNAPSHOT_STALE", rules)
+
     def test_remediation_is_guidance_only(self):
         snapshot = build_public_snapshot("safr-payment-agent", now=NOW)
         report = assess_agent(snapshot, now=NOW)
