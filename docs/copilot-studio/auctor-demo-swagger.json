@@ -17,34 +17,6 @@
     "application/json"
   ],
   "paths": {
-    "/agent/action": {
-      "post": {
-        "operationId": "evaluateSyntheticAgentAction",
-        "summary": "Evaluate a proposed agent action",
-        "description": "Submit a synthetic procurement agent's proposed purchase. Returns ALLOW, DENY or HOLD with the reason and exposure figures. Simulation only; no execution or persistence.",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "request",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/AgentActionRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Deterministic decision result",
-            "schema": {
-              "$ref": "#/definitions/AgentActionDecision"
-            }
-          },
-          "422": {
-            "description": "Invalid request"
-          }
-        }
-      }
-    },
     "/copilot/action": {
       "post": {
         "operationId": "evaluateCopilotAgentAction",
