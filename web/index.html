@@ -59,56 +59,103 @@
     <h2>Authority first. Evidence always.</h2>
     <p>Whether an agent is being prepared for release or already at work, the same simple question matters: does its authority match what it can do?</p>
   </div>
-  <div class="overview-diagram">
-    <div class="diagram-entry-lanes">
-      <div class="diagram-lane diagram-lane-primary"><span class="lane-marker">A</span><div><strong>During operation</strong><small>Review an agent already in use and identify where authority or controls need attention.</small></div><span class="lane-note">LIVE · PRIMARY</span></div>
-      <div class="diagram-lane"><span class="lane-marker">B</span><div><strong>Before deployment</strong><small>Check the proposed mandate and controls before an agent goes live.</small></div><span class="lane-note">PRE-LIVE</span></div>
+  <div class="overview-diagram architecture-exhibit">
+    <div class="architecture-head">
+      <div><span class="architecture-kicker">THE AUCTOR ASSURANCE BOUNDARY</span><h3>Authority is checked before action. The decision is recorded after.</h3></div>
+      <span class="architecture-index">FIG. 01 <i> / CONTROL MODEL</i></span>
     </div>
-    <div class="diagram-join" aria-hidden="true"><span></span><span></span></div>
-    <svg class="overview-sketch" viewBox="0 0 960 286" role="img" aria-labelledby="overview-svg-title overview-svg-desc">
-      <title id="overview-svg-title">Auctor assurance approach: Authorise, Assure, Evidence</title>
-      <desc id="overview-svg-desc">A simple conceptual illustration showing both pre-deployment and live agents entering the same three-stage assurance journey.</desc>
-      <defs>
-        <marker id="sketch-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#8d806b" stroke-width="1.2"/></marker>
-      </defs>
-      <path class="sketch-thread" d="M22 142 C70 138 83 146 116 142 S158 140 190 142" fill="none"/>
-      <path class="sketch-thread" d="M770 142 C814 138 844 146 882 141 S920 142 941 142" fill="none" marker-end="url(#sketch-arrow)"/>
-      <g class="sketch-node" transform="translate(48 50) rotate(-1)">
-        <path d="M2 8 Q3 2 12 3 L185 1 Q193 4 191 13 L189 199 Q186 207 178 205 L10 207 Q1 204 2 195 Z"/>
-        <path d="M9 15 Q89 12 183 14" class="sketch-detail"/>
-        <text x="20" y="43" class="sketch-index">01</text>
-        <text x="20" y="86" class="sketch-label">AUTHORISE</text>
-        <text x="20" y="115" class="sketch-copy">Define what the</text>
-        <text x="20" y="134" class="sketch-copy">agent may do.</text>
-        <path d="M20 160 Q77 157 164 161" class="sketch-detail"/>
-        <text x="20" y="184" class="sketch-note">A CLEAR MANDATE</text>
-      </g>
-      <path class="sketch-connector" d="M245 143 C268 137 277 146 300 142" marker-end="url(#sketch-arrow)"/>
-      <g class="sketch-node sketch-node-centre" transform="translate(306 50) rotate(.5)">
-        <path d="M2 7 Q5 1 13 3 L185 2 Q194 4 192 13 L190 197 Q187 206 178 205 L10 207 Q1 203 2 194 Z"/>
-        <path d="M10 15 Q90 17 184 14" class="sketch-detail"/>
-        <text x="20" y="43" class="sketch-index">02</text>
-        <text x="20" y="86" class="sketch-label">ASSURE</text>
-        <text x="20" y="115" class="sketch-copy">Assess authority</text>
-        <text x="20" y="134" class="sketch-copy">against capability.</text>
-        <path d="M20 160 Q77 164 164 160" class="sketch-detail"/>
-        <text x="20" y="184" class="sketch-note">A CONTROLLED AGENT</text>
-      </g>
-      <path class="sketch-connector" d="M505 143 C530 147 540 137 562 142" marker-end="url(#sketch-arrow)"/>
-      <g class="sketch-node sketch-node-last" transform="translate(568 50) rotate(-.7)">
-        <path d="M2 8 Q4 2 12 3 L185 1 Q194 4 192 13 L189 198 Q186 206 178 205 L10 207 Q1 204 2 195 Z"/>
-        <path d="M9 15 Q90 12 184 14" class="sketch-detail"/>
-        <text x="20" y="43" class="sketch-index">03</text>
-        <text x="20" y="86" class="sketch-label">EVIDENCE</text>
-        <text x="20" y="115" class="sketch-copy">Record the outcome</text>
-        <text x="20" y="134" class="sketch-copy">and what changed.</text>
-        <path d="M20 160 Q77 157 164 161" class="sketch-detail"/>
-        <text x="20" y="184" class="sketch-note">A DEFENSIBLE RECORD</text>
-      </g>
-      <path class="sketch-brace" d="M48 271 Q480 280 760 271"/>
-      <text x="405" y="266" class="sketch-footer">ONE APPROACH · BEFORE AND AFTER GO-LIVE</text>
-    </svg>
-    <div class="diagram-footnote"><span class="diagram-asterisk">✳</span> A public overview of the assurance journey, not a technical architecture or disclosure of proprietary methods.</div>
+    <div class="architecture-canvas" role="img" aria-label="Assurance architecture. An agent acts within a declared mandate. Proposed actions cross the independent Auctor assurance boundary, where deterministic checks test authority, scope, constraints and evidence. The decision is allow, block or escalate. The outcome and decision inputs are recorded in an evidence receipt.">
+      <svg class="architecture-svg" viewBox="0 0 1240 590" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch-title arch-desc">
+        <title id="arch-title">Auctor independent agent assurance architecture</title>
+        <desc id="arch-desc">Agent and mandate feed a proposed action into an independent assurance boundary. Deterministic checks evaluate authority, scope, constraints and evidence. A decision gate routes to allow, block or escalate. The decision and relevant inputs are written to an evidence receipt. A pre-live review applies the same checks to a proposed configuration and permissions.</desc>
+        <defs>
+          <marker id="arch-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9" fill="none" stroke="#87938c" stroke-width="1.4"/></marker>
+          <marker id="arch-arrow-light" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9" fill="none" stroke="#c0c8c1" stroke-width="1.4"/></marker>
+        </defs>
+        <rect x="18" y="22" width="1204" height="410" rx="3" class="arch-boundary"/>
+        <text x="42" y="51" class="arch-boundary-label">INDEPENDENT ASSURANCE BOUNDARY</text>
+        <text x="1195" y="51" text-anchor="end" class="arch-micro">CONTROL PLANE · DETERMINISTIC RULES</text>
+
+        <g class="arch-source">
+          <rect x="42" y="106" width="190" height="112" rx="2"/>
+          <text x="60" y="132" class="arch-step">01 / SUBJECT</text>
+          <text x="60" y="163" class="arch-title">AI agent</text>
+          <text x="60" y="185" class="arch-copy">Declared tools, data</text>
+          <text x="60" y="201" class="arch-copy">and permitted actions</text>
+          <rect x="42" y="238" width="190" height="111" rx="2" class="arch-mandate"/>
+          <text x="60" y="264" class="arch-step">02 / AUTHORITY</text>
+          <text x="60" y="295" class="arch-title">Mandate</text>
+          <text x="60" y="317" class="arch-copy">Owner · scope · limits</text>
+          <text x="60" y="333" class="arch-copy">approval conditions</text>
+        </g>
+
+        <path d="M232 162 H280 V220 H309" class="arch-flow" marker-end="url(#arch-arrow)"/>
+        <path d="M232 293 H280 V250 H309" class="arch-flow-secondary" marker-end="url(#arch-arrow-light)"/>
+        <g class="arch-action">
+          <rect x="310" y="180" width="160" height="110" rx="2"/>
+          <text x="328" y="206" class="arch-step">03 / REQUEST</text>
+          <text x="328" y="238" class="arch-title">Proposed action</text>
+          <text x="328" y="261" class="arch-copy">Intent + parameters</text>
+          <text x="328" y="277" class="arch-copy">+ execution context</text>
+        </g>
+        <path d="M470 235 H510" class="arch-flow" marker-end="url(#arch-arrow)"/>
+
+        <g class="arch-checks">
+          <rect x="512" y="91" width="248" height="270" rx="2"/>
+          <text x="534" y="119" class="arch-step">04 / DETERMINISTIC VALIDATION</text>
+          <text x="534" y="151" class="arch-title">Assurance checks</text>
+          <line x1="534" y1="168" x2="738" y2="168"/>
+          <circle cx="542" cy="194" r="3"/><text x="556" y="198" class="arch-check-label">Mandate authorisation</text>
+          <circle cx="542" cy="230" r="3"/><text x="556" y="234" class="arch-check-label">Tool and resource scope</text>
+          <circle cx="542" cy="266" r="3"/><text x="556" y="270" class="arch-check-label">Policy and action constraints</text>
+          <circle cx="542" cy="302" r="3"/><text x="556" y="306" class="arch-check-label">Required context and evidence</text>
+          <text x="534" y="339" class="arch-note">RULES ARE EXPLICIT · RESULTS REPRODUCIBLE</text>
+        </g>
+        <path d="M760 235 H803" class="arch-flow" marker-end="url(#arch-arrow)"/>
+        <g class="arch-gate">
+          <path d="M860 168 L918 235 L860 302 L802 235 Z"/>
+          <text x="860" y="226" text-anchor="middle" class="arch-gate-label">DECIDE</text>
+          <text x="860" y="244" text-anchor="middle" class="arch-gate-copy">04A</text>
+        </g>
+        <path d="M918 235 H948 V130 H981" class="arch-allow-flow" marker-end="url(#arch-arrow)"/>
+        <path d="M918 235 H981" class="arch-block-flow" marker-end="url(#arch-arrow)"/>
+        <path d="M918 235 H948 V340 H981" class="arch-escalate-flow" marker-end="url(#arch-arrow)"/>
+        <g class="arch-outcomes">
+          <rect x="984" y="94" width="190" height="68" rx="2" class="arch-allow"/>
+          <text x="1002" y="120" class="arch-outcome-label">ALLOW</text><text x="1002" y="142" class="arch-outcome-copy">Within authority</text>
+          <rect x="984" y="201" width="190" height="68" rx="2" class="arch-block"/>
+          <text x="1002" y="227" class="arch-outcome-label">BLOCK</text><text x="1002" y="249" class="arch-outcome-copy">Outside authority</text>
+          <rect x="984" y="308" width="190" height="68" rx="2" class="arch-escalate"/>
+          <text x="1002" y="334" class="arch-outcome-label">ESCALATE</text><text x="1002" y="356" class="arch-outcome-copy">Human decision required</text>
+        </g>
+        <path d="M1079 162 V397 H884" class="arch-evidence-flow" marker-end="url(#arch-arrow-light)"/>
+        <path d="M1079 269 V397" class="arch-evidence-flow"/>
+        <path d="M1079 376 V397" class="arch-evidence-flow"/>
+        <g class="arch-receipt">
+          <rect x="636" y="382" width="248" height="34" rx="2"/>
+          <text x="652" y="404" class="arch-receipt-label">05 / EVIDENCE RECEIPT</text>
+          <text x="868" y="404" text-anchor="end" class="arch-receipt-copy">Decision + inputs + timestamp</text>
+        </g>
+
+        <line x1="42" y1="463" x2="1198" y2="463" class="arch-divider"/>
+        <text x="42" y="490" class="arch-pre-kicker">PRE-LIVE PATHWAY</text>
+        <text x="42" y="519" class="arch-pre-title">Same checks. Different evidence basis.</text>
+        <text x="42" y="543" class="arch-pre-copy">Proposed configuration and declared permissions are assessed before release.</text>
+        <path d="M520 520 H595" class="arch-pre-flow" marker-end="url(#arch-arrow-light)"/>
+        <rect x="602" y="487" width="238" height="64" rx="2" class="arch-pre-box"/>
+        <text x="620" y="512" class="arch-pre-box-title">READINESS ASSESSMENT</text>
+        <text x="620" y="533" class="arch-pre-box-copy">Configuration · permissions · controls</text>
+        <path d="M840 520 H900" class="arch-pre-flow" marker-end="url(#arch-arrow-light)"/>
+        <text x="918" y="513" class="arch-pre-result">NOT RUNTIME PROOF</text>
+        <text x="918" y="534" class="arch-pre-copy">No claim that an agent is deployed or running.</text>
+      </svg>
+    </div>
+    <div class="architecture-legend">
+      <span><i class="legend-dot allow"></i>Authorised action</span>
+      <span><i class="legend-dot block"></i>Blocked action</span>
+      <span><i class="legend-dot escalate"></i>Human escalation</span>
+      <span class="architecture-legend-note">Illustrative control model · not a live platform connection</span>
+    </div>
   </div>
   <div class="lifecycle-cards">
     <article class="lifecycle-card lifecycle-card-live">
