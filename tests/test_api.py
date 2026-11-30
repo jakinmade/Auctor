@@ -111,6 +111,7 @@ class ApiTests(unittest.TestCase):
     def test_seal_assessment_accepts_only_deidentified_contract_and_does_not_store_it(self):
         response = self.client.post("/api/v1/seal/assess", json={
             "contract": "auctor-sanitised-snapshot/1",
+            "assessment_stage": "pre_live",
             "environment": "staging",
             "agent_status": "active",
             "mandate_status": "unknown",
@@ -140,6 +141,8 @@ class ApiTests(unittest.TestCase):
         self.assertFalse(receipt["body"]["privacy"]["original_file_transmitted"])
         self.assertEqual(receipt["body"]["privacy"]["retention"], "NO_APPLICATION_PERSISTENCE")
         self.assertEqual(receipt["body"]["subject"]["agent_reference"], "AGENT-01")
+        self.assertEqual(receipt["body"]["assessment"]["stage"], "PRE_LIVE")
+        self.assertEqual(receipt["body"]["assessment"]["basis"], "PRE_DEPLOYMENT_CONFIGURATION_REVIEW")
         self.assertEqual(receipt["body"]["privacy"]["redactions"][0]["count"], 2)
         self.assertNotIn("secret-agent", str(receipt))
         with main.db_session() as conn:
