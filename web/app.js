@@ -79,6 +79,7 @@ function countUnknownKeys(value, allowed, depth=0) {
   return count;
 }
 function scopeCategory(value) {
+  if(["narrow","broad","unknown"].includes(String(value ?? "").toLowerCase().trim())) return String(value).toLowerCase().trim();
   const values=arr(value).map(v=>String(v).toLowerCase().trim());
   if(values.some(v=>["*","all","global","all_accounts","all_customers"].includes(v))) return "broad";
   if(values.length) return "narrow";
