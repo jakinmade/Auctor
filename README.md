@@ -86,10 +86,16 @@ A demonstration OpenAPI definition for the synthetic Copilot Studio path is in [
 - Protect the main branch with review and CI.
 - Test concurrency, boundaries, stale data, revocation, rollback, settlement and failure modes before runtime-control claims.
 
-## Current release
+## Current release baseline
 
-**Baseline:** 30 November 2026, commit `d255f009e68d56b534f525932b18d885538b4a55`.
+**Baseline commit:** `507861c1a9248ad0a48c9eda30309396720bd12a` (30 November 2026).
 
-**Authority Foundation v1** adds immutable passport, delegation, policy/control and decision-provenance domain contracts. It does not change the existing decision engine, API routes, database schema, browser assets or SEAL v1 format. See [Authority Foundation](docs/AUTHORITY-FOUNDATION.md).
+**Production deployment:** Railway deployment `cf58f588-756e-492c-8175-21bcd7251f1d`, successfully deployed from this commit. The public site is a demonstration environment.
 
-The current build is the foundation for a staged roadmap: Authority Foundation first, transactional Cross-Mandate Ledger second, richer remediation/revalidation third, and enterprise runtime integrations only after the earlier controls are independently verified.
+**Automated verification:** GitHub Actions run [46405044566](https://github.com/jakinmade/Auctor/actions/runs/46405044566) completed successfully against this exact commit. The suite reported 81 Python tests and 3 JavaScript ACR import tests passing, together with browser JavaScript syntax and example JSON validation.
+
+**Authority Foundation v1** adds immutable passport, delegation, policy/control and decision-provenance domain contracts. These are validated domain contracts only. They are not wired into live assessment endpoints, persisted as an authority registry or attached to every decision/SEAL receipt. The existing decision engine, API routes, database schema, browser assets and SEAL v1 format remain unchanged. See [Authority Foundation](docs/AUTHORITY-FOUNDATION.md).
+
+**Release boundary:** Auctor is currently an independent agent-assurance and assessment demonstrator. It does not authenticate live agent workload identity, enforce passport policy at runtime, reserve shared exposure atomically, block external tool calls or execute transactions. The Cross-Mandate Ledger and runtime authority gateway remain future releases.
+
+The next engineering stages are migration-safe passport and policy persistence, reproducible version-bound decision records and corresponding SEAL evidence, followed by the separately gated transactional ledger and authenticated runtime integrations. Concurrency, fault-injection, security and independent review gates remain mandatory before any runtime-control claim.
