@@ -77,6 +77,7 @@ class SanitisedTool(BaseModel):
 class SanitisedAgentSnapshot(BaseModel):
     model_config = ConfigDict(extra="forbid")
     contract: Literal["auctor-sanitised-snapshot/1"] = "auctor-sanitised-snapshot/1"
+    assessment_stage: Literal["live", "pre_live"] = "live"
     environment: Literal["production", "staging", "sandbox", "development", "unknown"]
     agent_status: Literal["active", "paused", "disabled", "unknown"]
     mandate_status: Literal["active", "expired", "revoked", "suspended", "unknown"]
