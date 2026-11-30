@@ -207,7 +207,7 @@ async def seal_assess(request: Request):
 
     assessed_at = datetime.now(timezone.utc)
     internal = to_internal_snapshot(snapshot, now=assessed_at)
-    report = assess_agent(internal, now=assessed_at)
+    report = assess_agent(internal, now=assessed_at, stage=snapshot.assessment_stage)
     receipt = issue_seal(
         report,
         environment=snapshot.environment,
@@ -216,7 +216,11 @@ async def seal_assess(request: Request):
         redactions=[item.model_dump() for item in snapshot.redactions],
         dropped_field_count=snapshot.dropped_field_count,
         demonstration=snapshot.demo_mode,
-        assessment_basis="SYNTHETIC_TEST_AGENT_DEMONSTRATION" if snapshot.demo_mode else "BROWSER_LOCAL_MINIMISATION",
+        assessment_basis=(
+            "SYNTHETIC_TEST_AGENT_DEMONSTRATION" if snapshot.demo_mode
+            else "PRE_DEPLOYMENT_CONFIGURATION_REVIEW" if snapshot.assessment_stage == "pre_live"
+            else "BROWSER_LOCAL_MINIMISATION"
+        ),
         now=assessed_at,
     )
     # Deliberately no SQLite, file, log-body or task-queue write in this path.
