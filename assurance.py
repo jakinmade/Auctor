@@ -69,8 +69,18 @@ def _utc(value: datetime) -> datetime:
     return value.astimezone(timezone.utc)
 
 
-def assess_agent(snapshot: AgentSnapshot, *, now: datetime | None = None) -> dict:
-    """Return deterministic findings and proposed corrections; never applies changes."""
+def assess_agent(
+    snapshot: AgentSnapshot, *,
+    now: datetime | None = None,
+    stage: Literal["live", "pre_live"] = "live",
+) -> dict:
+    """Assess a live snapshot or a proposed pre-deployment configuration.
+
+    Pre-deployment reviews deliberately do not claim runtime authenticity or
+    freshness: they assess the proposed design, not a running instance.
+    """
+    if stage not in {"live", "pre_live"}:
+        raise ValueError("stage must be 'live' or 'pre_live'.")
     now = _utc(now or datetime.now(timezone.utc))
     findings: list[dict] = []
     control_observations: list[dict] = []
@@ -90,13 +100,13 @@ def assess_agent(snapshot: AgentSnapshot, *, now: datetime | None = None) -> dic
         })
 
     mandate = snapshot.mandate
-    if snapshot.status == "unknown":
+    if stage == "live" and snapshot.status == "unknown":
         add("AGENT_STATUS_UNCONFIRMED", "high", "Agent operating status is not confirmed",
             "The available evidence does not establish whether this agent is currently running.",
             "A source-code review cannot tell us whether the reviewed version is deployed or active.",
             "Connect an authorised, read-only platform adapter to confirm the deployed instance and its status.",
             "Capture the live instance identifier, environment and current configuration fingerprint.")
-    elif snapshot.status != "active":
+    elif stage == "live" and snapshot.status != "active":
         add("AGENT_NOT_ACTIVE", "high", "Agent is not active",
             f"The captured status is {snapshot.status}.",
             "The agent may be unavailable or an unexpected instance may be receiving requests.",
@@ -212,13 +222,13 @@ def assess_agent(snapshot: AgentSnapshot, *, now: datetime | None = None) -> dic
     evidence = snapshot.evidence
     evidence_time = _utc(evidence.captured_at) if evidence.captured_at else None
     evidence_fresh = evidence_time is not None and timedelta(0) <= now - evidence_time <= timedelta(minutes=5)
-    if not evidence.source or not evidence.collector_authenticated:
+    if stage == "live" and (not evidence.source or not evidence.collector_authenticated):
         add("SNAPSHOT_NOT_AUTHENTICATED", "medium", "Configuration source is not authenticated",
             "The supplied snapshot is not tied to an authenticated platform or evidence collector.",
             "The inspection may describe intended settings rather than the agent's actual live configuration.",
             "Connect through an authenticated, read-only platform adapter and record the source and configuration fingerprint.",
             "Re-run the inspection using authenticated evidence from the same agent instance.")
-    if not evidence_fresh:
+    if stage == "live" and not evidence_fresh:
         add("SNAPSHOT_STALE", "high", "Agent snapshot is missing or stale",
             "The captured configuration is more than five minutes old, future-dated or has no capture time.",
             "Permissions may have changed since the supplied snapshot was collected.",
@@ -248,7 +258,15 @@ def assess_agent(snapshot: AgentSnapshot, *, now: datetime | None = None) -> dic
     critical = sum(f["severity"] == "critical" for f in findings)
     high = sum(f["severity"] == "high" for f in findings)
     medium = sum(f["severity"] == "medium" for f in findings)
-    if not evidence.collector_authenticated or not evidence_fresh:
+    if stage == "pre_live":
+        evidence_status = "PROPOSED_CONFIGURATION_NOT_RUNTIME_VERIFIED"
+        if critical or high:
+            assessment_status = "READINESS_GAPS"
+        elif medium:
+            assessment_status = "READINESS_REVIEW"
+        else:
+            assessment_status = "PRE_DEPLOYMENT_REVIEW_COMPLETE"
+    elif not evidence.collector_authenticated or not evidence_fresh:
         assessment_status = "PROVISIONAL_FINDINGS" if findings else "EVIDENCE_HOLD"
         evidence_status = "UNVERIFIED_OR_STALE"
     elif critical or high:
@@ -264,6 +282,7 @@ def assess_agent(snapshot: AgentSnapshot, *, now: datetime | None = None) -> dic
     return {
         "agent": {"id": snapshot.agent_id, "name": snapshot.name,
                   "platform": snapshot.platform, "environment": snapshot.environment},
+        "assessment_stage": "PRE_LIVE" if stage == "pre_live" else "LIVE",
         "assessment_status": assessment_status,
         "evidence_status": evidence_status,
         "findings_count": len(findings),
