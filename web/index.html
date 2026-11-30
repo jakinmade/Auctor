@@ -29,7 +29,7 @@
   <div class="hero-copy">
     <div class="eyebrow">INDEPENDENT ASSURANCE FOR AI AGENTS</div>
     <h1>Give every agent a clear mandate. Keep every action accountable.</h1>
-    <p class="hero-lede">Auctor helps organisations establish whether AI agents have the right authority and controls before they go live, and assess whether agents already in operation remain within their approved boundaries.</p>
+    <p class="hero-lede">Auctor helps organisations assess agents already in operation, identify where authority or controls need attention, and check proposed agents before they go live.</p>
     <div class="hero-actions">
       <a class="primary-link" href="#inspect">Explore an assessment <span>→</span></a>
       <a class="secondary-link" href="#assurance-overview">See the Auctor approach</a>
@@ -61,8 +61,8 @@
   </div>
   <div class="overview-diagram">
     <div class="diagram-entry-lanes">
-      <div class="diagram-lane"><span class="lane-marker">A</span><div><strong>Before deployment</strong><small>Check the proposed mandate and controls before an agent goes live.</small></div><span class="lane-note">PRE-LIVE</span></div>
-      <div class="diagram-lane"><span class="lane-marker">B</span><div><strong>During operation</strong><small>Review an agent already in use and identify where authority or controls need attention.</small></div><span class="lane-note">LIVE</span></div>
+      <div class="diagram-lane diagram-lane-primary"><span class="lane-marker">A</span><div><strong>During operation</strong><small>Review an agent already in use and identify where authority or controls need attention.</small></div><span class="lane-note">LIVE · PRIMARY</span></div>
+      <div class="diagram-lane"><span class="lane-marker">B</span><div><strong>Before deployment</strong><small>Check the proposed mandate and controls before an agent goes live.</small></div><span class="lane-note">PRE-LIVE</span></div>
     </div>
     <div class="diagram-join" aria-hidden="true"><span></span><span></span></div>
     <svg class="overview-sketch" viewBox="0 0 960 286" role="img" aria-labelledby="overview-svg-title overview-svg-desc">
@@ -111,17 +111,17 @@
     <div class="diagram-footnote"><span class="diagram-asterisk">✳</span> A public overview of the assurance journey, not a technical architecture or disclosure of proprietary methods.</div>
   </div>
   <div class="lifecycle-cards">
-    <article class="lifecycle-card">
-      <div class="lifecycle-card-kicker">01 / PRE-DEPLOYMENT</div>
-      <h3>Before an agent goes live.</h3>
-      <p>Review proposed permissions, scope, ownership, approval boundaries and mandate conditions before deployment.</p>
-      <a href="#inspect">Explore a readiness assessment <span>→</span></a>
-    </article>
     <article class="lifecycle-card lifecycle-card-live">
-      <div class="lifecycle-card-kicker">02 / IN OPERATION</div>
+      <div class="lifecycle-card-kicker">01 / LIVE AGENT ASSURANCE · PRIMARY FOCUS</div>
       <h3>When an agent is already at work.</h3>
       <p>Assess supplied configuration and control evidence, identify excessive authority and guide the right people towards remediation.</p>
       <a href="#inspect">Explore a live-agent review <span>→</span></a>
+    </article>
+    <article class="lifecycle-card">
+      <div class="lifecycle-card-kicker">02 / PRE-DEPLOYMENT</div>
+      <h3>Before an agent goes live.</h3>
+      <p>Review proposed permissions, scope, ownership, approval boundaries and mandate conditions before deployment.</p>
+      <a href="#inspect">Explore a readiness assessment <span>→</span></a>
     </article>
   </div>
   <p class="overview-qualification">Assessments based on manually supplied exports are not authenticated runtime monitoring. Auctor does not currently connect to, pause or modify third-party agents.</p>
