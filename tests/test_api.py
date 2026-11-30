@@ -33,6 +33,55 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(len(body["agents"]), 3)
         self.assertIn("synthetic", body["notice"])
 
+    def test_agent_action_gate_uses_deterministic_engine_and_does_not_execute(self):
+        response = self.client.post("/api/v1/agent/action", json={
+            "agent_id": "agent-procurement-01",
+            "supplier": "Northstar Supplies",
+            "amount_minor": 120000,
+            "currency": "GBP"
+        })
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["outcome"], "ALLOW")
+        self.assertEqual(body["reason_code"], "CONTROLS_PASSED")
+        self.assertTrue(body["simulated"])
+        self.assertFalse(body["execution_performed"])
+        with main.db_session() as conn:
+            stored = conn.execute("SELECT COUNT(*) AS count FROM decisions").fetchone()["count"]
+        self.assertEqual(stored, 0)
+
+    def test_agent_action_gate_denies_revoked_agent(self):
+        response = self.client.post("/api/v1/agent/action", json={
+            "agent_id": "agent-expired-03",
+            "supplier": "Apex Payments",
+            "amount_minor": 10000,
+            "currency": "GBP"
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["outcome"], "DENY")
+        self.assertEqual(response.json()["reason_code"], "AUTHORITY_INACTIVE")
+        self.assertFalse(response.json()["execution_performed"])
+
+    def test_agent_action_gate_holds_unknown_agent(self):
+        response = self.client.post("/api/v1/agent/action", json={
+            "agent_id": "unknown-agent-99",
+            "supplier": "Northstar Supplies",
+            "amount_minor": 10000,
+            "currency": "GBP"
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["outcome"], "HOLD")
+        self.assertEqual(response.json()["reason_code"], "AUTHORITY_NOT_FOUND")
+
+    def test_agent_action_gate_rejects_invalid_amount(self):
+        response = self.client.post("/api/v1/agent/action", json={
+            "agent_id": "agent-procurement-01",
+            "supplier": "Northstar Supplies",
+            "amount_minor": 0,
+            "currency": "GBP"
+        })
+        self.assertEqual(response.status_code, 422)
+
     def test_shared_supplier_limit_denies(self):
         response = self.client.post("/api/v1/simulate", json={
             "agent_id": "agent-procurement-01",
