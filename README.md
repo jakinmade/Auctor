@@ -127,4 +127,7 @@ See [Privacy Boundary](docs/PRIVACY-BOUNDARY.md) and [SEAL](docs/SEAL.md) for th
 
 ## Current status
 
+The 30 November 2026 release adds a distinct pre-deployment readiness path alongside the primary live-agent assurance journey, with stage recorded in the SEAL receipt. The public site presents a conceptual Authorise → Assure → Evidence overview only; proprietary implementation details and internal market-intelligence tooling are not disclosed.
+
+
 This repository is the greenfield starting point. The initial delivery is the smallest secure, tested vertical slice proving authority, shared exposure, deterministic decisions and a clean user experience.
