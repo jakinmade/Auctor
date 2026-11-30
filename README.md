@@ -1,148 +1,95 @@
 # Auctor
 
-**The independent assurance engine for AI agents.**
+**Independent Authority Assurance for AI Agents.**
 
-Auctor improves agents that organisations already have running. It inspects what an agent can do, compares its capabilities with delegated authority and operational controls, explains what needs to change, and helps the organisation prove that the change worked.
-
-Auctor is designed to assess an agent without taking custody of its sensitive configuration. In the manual assessment path, the original export is minimised in the user's browser. The engine receives only de-identified control categories.
-
-The first product vertical is **financial services**. The core engine must not be hard-wired to financial concepts.
-
-## Product promise
+Auctor compares what an AI agent can do with the authority it has been delegated. It identifies control gaps, explains the smallest safe corrective action and helps an organisation evidence that the gap has been addressed.
 
 **Keep the agents. Improve the control. Prove the result.**
 
-Auctor is not:
-- another agent framework or autonomous agent;
-- a generic AI governance dashboard;
-- a payment processor, bank ledger or accounting system;
-- a language model making binding authorisation decisions.
+Auctor is an assurance product with a deterministic assessment engine. The current public build is a privacy-first assessment demonstrator, not a live runtime execution gateway.
 
-Auctor is an independent, deterministic authority and exposure control service.
+## Product boundary
 
-## Core capabilities
+### Implemented in the current build
 
-1. **Authority Passport** — principal, delegator, agent, operator, mandate, scope, validity, revocation and evidence provenance.
-2. **Cross-Mandate Ledger** — shared reservations, commitments and consumption across agents using common authority or resource limits.
-3. **Agent Exposure Intelligence** — combined impact of proposed actions across defined financial and non-financial resources.
-4. **Intent-to-Control** — approved, versioned plain-English organisational instructions translated into explicit testable rules.
-5. **Deterministic Decisioning** — ALLOW, HOLD or DENY with stable reason codes.
-6. **Remediation and Revalidation** — explain findings, guide authorised correction, obtain fresh evidence and rerun checks.
-7. **SEAL** — a portable JSON evidence receipt containing the de-identified assessment, redaction summary, SHA-256 integrity hash and an Ed25519 signature when a dedicated signing key is configured.
+- **Deterministic assessment:** evaluates supplied authority and exposure facts and returns ALLOW, HOLD or DENY with stable reason codes. ALLOW means the supplied facts passed the current checks. It is not a reservation or external execution authorisation.
+- **Agent assurance:** deterministic checks for mandate validity, capability scope, tools, approvals, evidence freshness and related control gaps.
+- **Browser privacy minimisation:** the manual import path extracts de-identified control facts in the browser before submission.
+- **SEAL evidence receipt:** portable JSON with de-identified assessment facts, a SHA-256 integrity hash and optional Ed25519 signature.
+- **AAR/ACR import:** extracts capability facts from supplied configuration exports. It does not prove that an export is authentic or matches a deployed runtime.
+
+### Authority Foundation v1
+
+- **Authority Passport domain model:** immutable, validated, versioned passport and delegation-chain records.
+- **Policy/control definitions:** versioned control and policy-pack structures with explicit evidence, outcomes and decision effects.
+- **Decision provenance contract:** typed references to passport, policy, control-pack, adapter, engine, receipt and evidence versions.
+- These are validated domain contracts only. They are not yet wired into live assessment endpoints, persisted as an authority registry or attached to every decision/SEAL receipt.
+
+### Planned, not implemented
+
+- **Cross-Mandate Ledger:** atomic shared reservations, commits, releases, expiry, idempotency, concurrency safety and reconciliation.
+- **Runtime authority enforcement:** authenticated runtime identity, live policy evaluation and blocking/holding actions before execution.
+- **Intent-to-Control:** governed conversion of approved organisational policy into versioned executable controls.
+- **Enterprise adapters and monitoring:** authenticated platform connections, runtime drift detection and operational monitoring.
 
 ## First vertical: financial services
 
-The first demonstrator should show multiple agents operating under separate mandates while sharing financial limits. Before an action is authorised, Auctor checks:
+The demonstrator uses synthetic exposure fixtures to show how proposed actions can be assessed against separate mandates and shared limits. These are pre-flight evaluations against supplied snapshots, not atomic reservations.
 
-- the principal and delegation chain;
-- agent identity and permissions;
-- mandate validity and revocation;
-- spend, category, supplier and period controls;
-- combined exposure across agents;
-- whether a required reservation can be made atomically.
+The deterministic evaluator returns:
 
-An action is **ALLOW** only when all mandatory checks pass and any required reservation succeeds. Missing, stale, ambiguous or unavailable mandatory evidence returns **HOLD**. Explicit breaches or prohibitions return **DENY**.
+- **ALLOW** when the supplied facts pass the current checks;
+- **HOLD** when mandatory evidence is missing, stale, ambiguous or unavailable;
+- **DENY** when an explicit authority or limit rule is breached.
 
-Auctor does not move money. The relying institution remains responsible for final execution and settlement confirmation.
-
-## Plain-English rule design
-
-Rules must be readable by finance and operations users, not just developers.
-
-Example:
-
-> An agent may spend up to £2,000 on an approved supplier. All agents together may spend no more than £10,000 with that supplier in a rolling 30-day period. Any action that would exceed either limit must be held for approval.
-
-Each rule must resolve to a structured, versioned representation with:
-- scope and applicable principal;
-- action and resource;
-- threshold and currency/unit where relevant;
-- period and boundary semantics;
-- exclusions and exception path;
-- evidence and freshness requirements;
-- approver and activation timestamp.
-
-No free-text instruction becomes binding policy without human review and approval. A language model may assist extraction, but never makes the final policy interpretation or decision.
+An ALLOW response does not reserve capacity, prevent concurrent over-allocation, move money or authorise an external system to execute. The relying institution remains responsible for its own transaction controls and final execution.
 
 ## Architecture principles
 
-- Lightweight, modular backend. Start with a modular monolith, not distributed microservices.
-- Clean, accessible frontend. Calm visual hierarchy, minimal screens, no chat-first interaction.
-- Deterministic decision plane. No LLM in the authorisation path.
-- Explicit domain adapters. Financial concepts belong in a vertical adapter/control pack, not the universal core.
+- Lightweight modular monolith, not premature distributed microservices.
+- Deterministic decision plane. No LLM makes binding authorisation decisions.
+- Financial concepts belong in a vertical adapter/control pack, not the universal core.
 - Exact money arithmetic using integer minor units and explicit currency.
-- ACID transactions for reservations and shared limits.
-- Idempotency and replay protection on authorisation requests.
 - Fail closed: missing or stale mandatory evidence must never become ALLOW.
-- Version every policy, passport, adapter and decision contract.
-- Signed receipts with secure key management. Never commit secrets or private signing keys.
-- Privacy by default. The manual import is minimised in the browser; the engine receives fixed control categories, never the original agent export.
-- No unnecessary custody. Do not store raw snapshots, identifiers, credentials or source payloads in application databases, files or task queues.
-- Test concurrency, boundaries, stale data, revocation, rollback, settlement, refunds and failure modes.
+- Version passports, policies, adapters, decision contracts and evidence receipts.
+- Privacy by default: the manual import is minimised in the browser; raw source exports are not sent to the assessment API.
+- No unnecessary custody of raw snapshots, identifiers, credentials or source payloads.
+- Treat transactional reservations, idempotency and replay protection as target architecture until implemented and tested.
 
-## Agent lifecycle assurance
+## User journey
 
-Auctor supports two assessment stages through the same deterministic control model:
+**Inspect → Correct → Prove**
 
-- **Live-agent assurance (primary focus):** review an agent already in operation against its delegated authority, permissions, resource scope, approval boundaries and evidence. Manual snapshots remain provisional unless their source and freshness are independently authenticated.
-- **Pre-live readiness review:** assess a proposed agent configuration before deployment. The readiness path checks the proposed mandate, tools, access, scope, ownership and approval design without treating an inactive agent as a runtime failure. Its receipt is explicitly labelled as a proposed-configuration review and does not claim to verify a deployed or running instance.
+The user selects or imports an agent configuration. The browser minimises the source into an allow-listed assessment contract. Auctor assesses those de-identified facts and returns findings with plain-English explanations and guidance-only corrections. The user makes any authorised change outside Auctor, then submits fresh evidence for re-assessment and a new SEAL receipt.
 
-Both paths identify control gaps, recommend corrections for an authorised owner, and preserve the distinction between configuration review and authenticated runtime evidence.
+The current build does not automatically correct, pause or modify third-party agents. Manual snapshots remain provisional unless source and freshness are independently authenticated. Public repository examples are static code reviews, not live production scans.
 
-Auctor's primary commercial use case remains improving agents that organisations already have running. It inspects the agent's effective tools, permissions, mandate, resource scope, approval boundaries and evidence. It diagnoses issues in plain English, recommends the smallest safe correction, and revalidates the agent after an authorised change.
+## Privacy and SEAL
 
-The current build includes:
-- a browser-side minimiser for JSON agent exports;
-- a strict API contract that accepts only de-identified control categories;
-- a deterministic assurance engine and plain-English remediation findings;
-- recognition of positive controls already present;
-- a JSON SEAL receipt with hash and Ed25519 signing support;
-- an offline receipt verifier;
-- pinned static code reviews of [SAFR Payment Agent](https://github.com/mdjmay/safr-agent) and [SafeLedger](https://github.com/farihaNaqvi/safeledger).
+The original source file is examined in the browser. Names and identifiers are replaced or excluded; tool names become neutral references; resource scopes are generalised; credentials, personal details, network addresses and free text are excluded from the allow-listed assessment contract.
 
-**Important:** public repository examples are static code reviews, not live production scans. Manual exports are not authenticated runtime evidence. The current build does not yet connect to, pause or modify a third-party agent. See [Agent Health & Repair](docs/AGENT_HEALTH_AND_REPAIR.md), [Privacy Boundary](docs/PRIVACY-BOUNDARY.md), [SEAL](docs/SEAL.md) and [Public Agent Source Reviews](docs/PUBLIC_AGENT_SOURCE_REVIEWS.md).
+The SEAL endpoint rejects raw fields and does not persist the assessment or receipt. The user downloads the JSON receipt. When a dedicated Ed25519 key is configured, the receipt is signed and can be independently verified. Without that key, the build labels the receipt as hash-only demonstration output.
 
-## Privacy-first SEAL assessment
+A valid hash or signature establishes integrity of the receipt relative to the trusted key and input digest. It does not prove the source evidence is true, complete, current or representative of a deployed runtime. See [Privacy Boundary](docs/PRIVACY-BOUNDARY.md) and [SEAL](docs/SEAL.md).
 
-The main product journey is a simple four-step framework:
+## Agent action gate and integrations
 
-**Inspect → Assess → Correct → Prove**
+The public site includes a synthetic procurement agent that submits proposed purchases to `POST /api/v1/agent/action`. The endpoint invokes the sector-neutral deterministic evaluator using synthetic mandates and supplier exposure. It is deliberately non-executing: it does not reserve funds, create a durable transaction or call a payment provider.
 
-The user sees the browser-side redaction before choosing to submit. Agent and owner identity are replaced or excluded; tool and connector names become neutral references; resource scopes are generalised; credentials, personal details, network addresses and free text are excluded.
-
-Only the de-identified allow-listed assessment contract reaches the Auctor SEAL endpoint. The endpoint rejects raw fields, does not persist the assessment or receipt to the database and returns a no-store JSON response.
-
-The user downloads the SEAL JSON. When a dedicated Auctor Ed25519 key is configured, the receipt is signed and can be independently verified. Without that key, the build explicitly marks the receipt as hash-only demonstration output.
-
-See [Privacy Boundary](docs/PRIVACY-BOUNDARY.md) and [SEAL](docs/SEAL.md) for the exact claims and limitations.
-
-
-## Interactive agent action gate
-
-The public site includes a synthetic procurement agent that submits proposed purchases to `POST /api/v1/agent/action`. The endpoint maps the request into Auctor's sector-neutral `ProposedAction`, resolves the synthetic mandate and supplier exposure, and invokes the same deterministic `evaluate_action` engine used by the existing simulation flow.
-
-The endpoint returns `ALLOW`, `DENY` or `HOLD`, a reason code, an explanation and the relevant exposure figures. It is deliberately non-executing: it does not reserve funds, create a decision-history row or call a payment provider. All identities, mandates and exposure figures are synthetic demonstration fixtures. It is not an external Copilot Studio agent or a live financial integration.
-
-### Microsoft Copilot Studio integration path
-
-Copilot Studio can call REST APIs as agent tools, or use a Power Platform custom connector. Microsoft documents importing an API definition, configuring authentication, selecting the operations to expose, then publishing and connecting the tool. See [Microsoft's REST API tool guidance](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agent-extend-action-rest-api) and [custom agent tools overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-tools-custom-agent).
-
-For a demonstration connection, import [the Auctor Swagger 2.0 definition](docs/copilot-studio/auctor-demo-swagger.json). This specification targets the synthetic, non-executing endpoint only. For a real integration, expose a dedicated authenticated API contract for the action gate, publish an OpenAPI specification suitable for the target Copilot Studio experience, and configure OAuth 2.0 or a managed API credential. Do not expose the unauthenticated synthetic demonstration endpoint to production agents. A production gate also needs principal/tenant binding, request signing or strong client authentication, replay protection, idempotency, rate limits, authoritative mandate and exposure feeds, durable audit evidence, and an explicit downstream execution handshake. Auctor's ALLOW response is a decision, not permission to execute without the relying system's own transaction controls.
-
-The current public site demonstrates the agent-to-engine call path with a local synthetic agent selector. It does not claim that a Copilot Studio tenant or Microsoft agent has already been connected.
+A demonstration OpenAPI definition for the synthetic Copilot Studio path is in [the Swagger file](docs/copilot-studio/auctor-demo-swagger.json). Do not connect the unauthenticated synthetic endpoint to production agents. A production integration requires strong client authentication, tenant/principal binding, authoritative mandate and exposure feeds, replay protection, idempotency, durable audit evidence and an explicit downstream execution handshake.
 
 ## Build discipline
 
 - Do not claim production readiness until tests, security review and deployment checks support it.
-- No placeholder controls presented as working security.
-- No mocked financial state presented as live data.
-- Synthetic data must be clearly labelled.
-- Keep a threat model, architecture decision records, test evidence and release notes.
-- Every change must have tests. Protect main with review and CI as soon as practical.
+- Do not present placeholders or synthetic financial state as working security or live data.
+- Every change must have regression tests.
+- Protect the main branch with review and CI.
+- Test concurrency, boundaries, stale data, revocation, rollback, settlement and failure modes before runtime-control claims.
 
-## Current status
+## Current release
 
-The 30 November 2026 release adds a distinct pre-deployment readiness path alongside the primary live-agent assurance journey, with stage recorded in the SEAL receipt. The public site presents a conceptual Authorise → Assure → Evidence overview only; proprietary implementation details and internal market-intelligence tooling are not disclosed.
+**Baseline:** 30 November 2026, commit `d255f009e68d56b534f525932b18d885538b4a55`.
 
+**Authority Foundation v1** adds immutable passport, delegation, policy/control and decision-provenance domain contracts. It does not change the existing decision engine, API routes, database schema, browser assets or SEAL v1 format. See [Authority Foundation](docs/AUTHORITY-FOUNDATION.md).
 
-This repository is the greenfield starting point. The initial delivery is the smallest secure, tested vertical slice proving authority, shared exposure, deterministic decisions and a clean user experience.
+The current build is the foundation for a staged roadmap: Authority Foundation first, transactional Cross-Mandate Ledger second, richer remediation/revalidation third, and enterprise runtime integrations only after the earlier controls are independently verified.
