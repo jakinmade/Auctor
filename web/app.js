@@ -122,11 +122,18 @@ function localMinimise(raw, assessmentStage="live") {
       requires_approval:approval.requires,
       approval_mode:approval.mode,
       enabled:getPath(item,["enabled","active"]) !== false,
-      invocation_control:mapStatus(getPath(item,["decided_by","invocation_control","selection_mode"]),["llm","fixed"],"unknown"),
-      availability_condition_present:typeof getPath(item,["condition","availability_condition","available_when"])==="string"
-        ? Boolean(String(getPath(item,["condition","availability_condition","available_when"])).trim())
-        : (typeof getPath(item,["condition_present","availability_condition_present"])==="boolean"
-          ? getPath(item,["condition_present","availability_condition_present"]) : null),
+      invocation_control:(()=>{
+        const mode=String(getPath(item,["decided_by","invocation_control","selection_mode"])??"").toLowerCase();
+        if(mode==="llm" || mode.includes("llm")) return "llm";
+        if(mode==="fixed" || mode.includes("fixed")) return "fixed";
+        return "unknown";
+      })(),
+      availability_condition_present:getPath(item,["condition_present","availability_condition_present"])!==undefined
+        ? Boolean(getPath(item,["condition_present","availability_condition_present"]))
+        : (getPath(item,["condition","availability_condition","available_when"])!==undefined
+          ? getPath(item,["condition","availability_condition","available_when"])!==null
+            && String(getPath(item,["condition","availability_condition","available_when"])).trim()!==""
+          : null),
       llm_input_count:Math.min(100,arr(getPath(item,["llm_filled_inputs","llm_inputs","model_inputs"])).length),
       user_confirmation_required:typeof getPath(item,["user_confirmation","require_user_confirmation","user_confirmation_required"])==="boolean"
         ? Boolean(getPath(item,["user_confirmation","require_user_confirmation","user_confirmation_required"])) : null
@@ -312,7 +319,8 @@ $("snapshot-file").addEventListener("change",async event=>{
     const payload=localMinimise(parsed,selectedStage);
     sanitisedPending=payload;
     $("file-selected").hidden=false;
-    $("file-selected").textContent=(selectedStage==="pre_live"?"Proposed configuration read locally. ":"Configuration read locally. ")+"Sensitive values have not been sent.";
+    $("file-selected").textContent=(selectedStage==="pre_live"?"Proposed configuration read locally. ":"Configuration read locally. ")+
+      "Capability inventory: "+payload.tools.length+" actions; "+payload.subagent_count+" subagents. Sensitive values have not been sent.";
     renderRedactionPreview(payload);
     // Drop references to the file text and parsed source from this handler.
     // Only the minimised, allow-listed contract is retained for the next action.
