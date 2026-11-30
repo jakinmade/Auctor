@@ -104,7 +104,7 @@ function expiryDays(mandate) {
   if(!Number.isFinite(parsed)) return null;
   return Math.max(-36500,Math.min(36500,Math.floor((parsed-Date.now())/86400000)));
 }
-function localMinimise(raw) {
+function localMinimise(raw, assessmentStage="live") {
   // Only fixed control fields are read below. No source names, text, IDs or values
   // are added to the returned object. Unknown properties are counted and dropped.
   const root=raw && typeof raw==="object" && !Array.isArray(raw) ? raw : {};
@@ -147,6 +147,7 @@ function localMinimise(raw) {
   redactions.push({category:"free_text_and_unknown_fields",count:dropped,method:"excluded"});
   return {
     contract:"auctor-sanitised-snapshot/1",
+    assessment_stage:assessmentStage === "pre_live" ? "pre_live" : "live",
     demo_mode:false,
     environment:env,
     agent_status:agentStatus,
@@ -202,13 +203,14 @@ function renderSeal(receipt) {
   wrap.hidden=false;
   
   const evidence=receipt.body.evidence||{};
+  const isPreLive=receipt.body.assessment?.stage==="PRE_LIVE";
   const trustHtml='<div class="seal-trust-grid"><div><span>01 · RECEIPT INTEGRITY</span><strong>SHA-256 digest issued</strong><small>Use Verify receipt to check the downloaded body.</small></div><div><span>02 · ISSUER IDENTITY</span><strong>'+safeText(status)+'</strong><small>A signature identifies the signing key, not the source collector.</small></div><div><span>03 · SOURCE PROVENANCE</span><strong>'+safeText(evidence.collector_identity||"NOT ESTABLISHED")+'</strong><small>Manual import is not authenticated collection.</small></div><div><span>04 · LIVE RUNTIME</span><strong>'+safeText(evidence.runtime_configuration_authenticity||"NOT VERIFIED")+'</strong><small>No live platform connector was used.</small></div></div>';
   wrap.innerHTML='<div class="seal-result-heading"><div><div class="seal-result-title">Auctor SEAL issued</div><div class="seal-result-sub">De-identified agent assurance receipt · '+safeText(receipt.body.receipt_id.slice(0,13))+'</div></div><span class="seal-state '+(signed?"signed":"hash-only")+'">'+status+'</span></div>'+
     '<div class="seal-facts"><div class="seal-fact"><strong>'+safeText(receipt.body.assessment.finding_count)+'</strong><small>Findings assessed</small></div><div class="seal-fact"><strong>'+safeText(redactionCategories)+'</strong><small>Redaction categories with matches</small></div><div class="seal-fact"><strong>'+safeText(receipt.integrity.body_hash.slice(0,16))+'…</strong><small>SHA-256 receipt fingerprint</small></div></div>'+
     trustHtml+
     '<div class="seal-actions"><button id="download-seal-json" type="button">Download SEAL JSON ↓</button><button id="verify-seal-json" type="button">Verify receipt ↗</button>'+(signed?'<button id="download-seal-key" type="button">Download trusted public key ↓</button>':'')+'</div>'+
     '<div class="seal-verify-result" id="seal-verify-result">The receipt is generated from the submitted de-identified controls. Signature state is shown above.</div>'+
-    '<div class="seal-disclaimer">The redaction tally is browser-generated and is not independently attested. This manual import does not prove the live agent configuration. No original source file is included in the receipt.</div>';
+    '<div class="seal-disclaimer">'+(isPreLive?'This receipt assesses a proposed pre-deployment configuration. It does not attest that an agent is deployed, running or ready for production without further authorised checks. ':'The redaction tally is browser-generated and is not independently attested. This manual import does not prove the live agent configuration. ')+'No original source file is included in the receipt.</div>';
   $("download-seal-json").addEventListener("click",()=>downloadJson(receipt,"auctor-seal-"+receipt.body.receipt_id+".json"));
   $("verify-seal-json").addEventListener("click",()=>verifySeal(receipt));
   if(signed) $("download-seal-key").addEventListener("click",downloadVerificationKey);
@@ -291,10 +293,11 @@ $("snapshot-file").addEventListener("change",async event=>{
     const rawText=await file.text();
     const parsed=JSON.parse(rawText);
     if(!parsed || typeof parsed!=="object" || Array.isArray(parsed))throw new Error("The export must contain a JSON object.");
-    const payload=localMinimise(parsed);
+    const selectedStage=$("assessment-stage").value;
+    const payload=localMinimise(parsed,selectedStage);
     sanitisedPending=payload;
     $("file-selected").hidden=false;
-    $("file-selected").textContent="Configuration read locally. Sensitive values have not been sent.";
+    $("file-selected").textContent=(selectedStage==="pre_live"?"Proposed configuration read locally. ":"Configuration read locally. ")+"Sensitive values have not been sent.";
     renderRedactionPreview(payload);
     // Drop references to the file text and parsed source from this handler.
     // Only the minimised, allow-listed contract is retained for the next action.
