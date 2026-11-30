@@ -1,3 +1,4 @@
+import { extractAarFacts } from "./acr.js";
 const $ = id => document.getElementById(id);
 const safeText = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -78,6 +79,7 @@ function countUnknownKeys(value, allowed, depth=0) {
   return count;
 }
 function scopeCategory(value) {
+  if(["narrow","broad","unknown"].includes(String(value ?? "").toLowerCase().trim())) return String(value).toLowerCase().trim();
   const values=arr(value).map(v=>String(v).toLowerCase().trim());
   if(values.some(v=>["*","all","global","all_accounts","all_customers"].includes(v))) return "broad";
   if(values.length) return "narrow";
@@ -108,8 +110,9 @@ function localMinimise(raw, assessmentStage="live") {
   // Only fixed control fields are read below. No source names, text, IDs or values
   // are added to the returned object. Unknown properties are counted and dropped.
   const root=raw && typeof raw==="object" && !Array.isArray(raw) ? raw : {};
+  const aar=extractAarFacts(root);
   const mandate=getPath(root,["mandate","authority","delegation"]) || {};
-  const rawTools=arr(getPath(root,["tools","tool_catalog","capabilities"])).slice(0,100);
+  const rawTools=aar ? aar.actions : arr(getPath(root,["tools","tool_catalog","capabilities"])).slice(0,100);
   const approvedActions=arr(getPath(mandate,["approved_actions","allowed_actions","actions"])).slice(0,100).map(mapAction);
   const sanitisedTools=rawTools.map((tool,index)=>{
     const item=tool && typeof tool==="object" ? tool : {};
@@ -121,7 +124,22 @@ function localMinimise(raw, assessmentStage="live") {
       scope_level:scopeCategory(getPath(item,["scope","resources","resource_scope"])),
       requires_approval:approval.requires,
       approval_mode:approval.mode,
-      enabled:getPath(item,["enabled","active"]) !== false
+      enabled:getPath(item,["enabled","active"]) !== false,
+      invocation_control:(()=>{
+        const mode=String(getPath(item,["decided_by","invocation_control","selection_mode"])??"").toLowerCase();
+        if(mode==="llm" || mode.includes("llm")) return "llm";
+        if(mode==="fixed" || mode.includes("fixed")) return "fixed";
+        return "unknown";
+      })(),
+      availability_condition_present:getPath(item,["condition_present","availability_condition_present"])!==undefined
+        ? Boolean(getPath(item,["condition_present","availability_condition_present"]))
+        : (getPath(item,["condition","availability_condition","available_when"])!==undefined
+          ? getPath(item,["condition","availability_condition","available_when"])!==null
+            && String(getPath(item,["condition","availability_condition","available_when"])).trim()!==""
+          : null),
+      llm_input_count:Math.min(100,Number.isInteger(getPath(item,["llm_input_count"])) ? getPath(item,["llm_input_count"]) : arr(getPath(item,["llm_filled_inputs","llm_inputs","model_inputs"])).length),
+      user_confirmation_required:typeof getPath(item,["user_confirmation","require_user_confirmation","user_confirmation_required"])==="boolean"
+        ? Boolean(getPath(item,["user_confirmation","require_user_confirmation","user_confirmation_required"])) : null
     };
   });
   const env=mapStatus(getPath(root,["environment","env"]),["production","staging","sandbox","development"]);
@@ -155,6 +173,14 @@ function localMinimise(raw, assessmentStage="live") {
     mandate_days_to_expiry:expiryDays(mandate),
     approved_actions:[...new Set(approvedActions)],
     tools:sanitisedTools,
+    capability_record_version:"acr/1",
+    capability_source_type:aar ? aar.source_type : "generic_json_snapshot",
+    capability_inventory_complete:aar ? aar.inventory_complete : rawTools.length>0 && arr(getPath(root,["tools","tool_catalog","capabilities"])).length<=100,
+    subagent_count:aar ? aar.subagent_count : Math.min(100,arr(getPath(root,["subagents","agents","nodes"])).length),
+    handoff_action_count:aar ? aar.handoff_action_count : Math.min(100,arr(getPath(root,["handoff_actions","escalations"])).length),
+    handoff_route_configured:aar ? aar.handoff_route_configured :
+      (typeof getPath(root,["handoff_route_configured","outbound_route_configured"])==="boolean"
+        ? Boolean(getPath(root,["handoff_route_configured","outbound_route_configured"])) : null),
     accountable_owner_present:owner!==undefined && owner!==null && owner!=="",
     audit_signing_enabled:typeof audit==="boolean" ? audit : null,
     redactions,
@@ -297,7 +323,8 @@ $("snapshot-file").addEventListener("change",async event=>{
     const payload=localMinimise(parsed,selectedStage);
     sanitisedPending=payload;
     $("file-selected").hidden=false;
-    $("file-selected").textContent=(selectedStage==="pre_live"?"Proposed configuration read locally. ":"Configuration read locally. ")+"Sensitive values have not been sent.";
+    $("file-selected").textContent=(selectedStage==="pre_live"?"Proposed configuration read locally. ":"Configuration read locally. ")+
+      "Capability inventory: "+payload.tools.length+" actions; "+payload.subagent_count+" subagents. Sensitive values have not been sent.";
     renderRedactionPreview(payload);
     // Drop references to the file text and parsed source from this handler.
     // Only the minimised, allow-listed contract is retained for the next action.

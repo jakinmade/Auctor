@@ -72,6 +72,10 @@ class SanitisedTool(BaseModel):
     requires_approval: bool = False
     approval_mode: Literal["none", "inline_cli", "agent_managed", "independent_service"]
     enabled: bool = True
+    invocation_control: Literal["llm", "fixed", "unknown"] = "unknown"
+    availability_condition_present: bool | None = None
+    llm_input_count: int = Field(default=0, ge=0, le=100)
+    user_confirmation_required: bool | None = None
 
 
 class SanitisedAgentSnapshot(BaseModel):
@@ -84,6 +88,12 @@ class SanitisedAgentSnapshot(BaseModel):
     mandate_days_to_expiry: int | None = Field(default=None, ge=-36500, le=36500)
     approved_actions: list[ActionCategory] = Field(default_factory=list, max_length=100)
     tools: list[SanitisedTool] = Field(default_factory=list, max_length=100)
+    capability_record_version: Literal["acr/1"] | None = None
+    capability_source_type: Literal["generic_json_snapshot", "salesforce_agent_authority_record", "unknown"] = "unknown"
+    capability_inventory_complete: bool = False
+    subagent_count: int = Field(default=0, ge=0, le=100)
+    handoff_action_count: int = Field(default=0, ge=0, le=100)
+    handoff_route_configured: bool | None = None
     accountable_owner_present: bool | None = None
     audit_signing_enabled: bool | None = None
     redactions: list[RedactionCount] = Field(default_factory=list, max_length=8)
@@ -113,6 +123,10 @@ def to_internal_snapshot(request: SanitisedAgentSnapshot, *, now: datetime | Non
             requires_approval=tool.requires_approval,
             approval_mode=tool.approval_mode,
             enabled=tool.enabled,
+            invocation_control=tool.invocation_control,
+            availability_condition_present=tool.availability_condition_present,
+            llm_input_count=tool.llm_input_count,
+            user_confirmation_required=tool.user_confirmation_required,
         )
         for tool in request.tools
     ]
@@ -140,4 +154,8 @@ def to_internal_snapshot(request: SanitisedAgentSnapshot, *, now: datetime | Non
             configuration_fingerprint=None,
         ),
         audit_signing_enabled=request.audit_signing_enabled,
+        capability_inventory_complete=request.capability_inventory_complete,
+        subagent_count=request.subagent_count,
+        handoff_action_count=request.handoff_action_count,
+        handoff_route_configured=request.handoff_route_configured,
     )

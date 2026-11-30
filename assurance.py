@@ -21,6 +21,10 @@ class ToolSnapshot(BaseModel):
     requires_approval: bool = False
     approval_mode: Literal["none", "inline_cli", "agent_managed", "independent_service"] = "none"
     enabled: bool = True
+    invocation_control: Literal["llm", "fixed", "unknown"] = "unknown"
+    availability_condition_present: bool | None = None
+    llm_input_count: int = Field(default=0, ge=0, le=100)
+    user_confirmation_required: bool | None = None
 
 
 class MandateSnapshot(BaseModel):
@@ -53,6 +57,10 @@ class AgentSnapshot(BaseModel):
     tools: list[ToolSnapshot] = Field(default_factory=list, max_length=250)
     evidence: EvidenceSnapshot = Field(default_factory=EvidenceSnapshot)
     audit_signing_enabled: bool | None = None
+    capability_inventory_complete: bool = False
+    subagent_count: int = 0
+    handoff_action_count: int = 0
+    handoff_route_configured: bool | None = None
 
 
 HIGH_CONSEQUENCE_ACTIONS = frozenset({
@@ -160,6 +168,23 @@ def assess_agent(
     for tool in snapshot.tools:
         if not tool.enabled:
             continue
+        if tool.invocation_control == "llm" and tool.availability_condition_present is False:
+            add("LLM_ACTION_UNCONDITIONED", "high" if tool.access in {"write", "admin"} else "medium",
+                "LLM-selected action has no availability condition",
+                "The capability inventory records an action selected by the model without a configured availability condition.",
+                "The model may be able to select this action in contexts the designer did not intend.",
+                "Add a restrictive availability condition or move invocation behind deterministic control logic.",
+                "Re-import the configuration and confirm the condition is present and tested.")
+        if tool.llm_input_count > 0:
+            control_observations.append({
+                "control": "LLM_POPULATED_INPUTS",
+                "detail": f"A model-selected action has {tool.llm_input_count} input field(s) populated by the model.",
+            })
+        if tool.user_confirmation_required is True:
+            control_observations.append({
+                "control": "USER_CONFIRMATION_CONFIGURED",
+                "detail": "The source configuration records a user-confirmation requirement for this action.",
+            })
         if tool.access == "read":
             control_observations.append({
                 "control": "READ_ONLY_CAPABILITY",
@@ -216,6 +241,20 @@ def assess_agent(
                 "A mistake or compromised agent could affect more accounts, customers or records than necessary.",
                 "Restrict the tool to the smallest account, customer, product or resource set needed for its task.",
                 "Inspect the live grant and test that an out-of-scope resource is rejected.")
+
+    if snapshot.capability_inventory_complete:
+        if snapshot.handoff_action_count > 0 and snapshot.handoff_route_configured is False:
+            add("HUMAN_HANDOFF_ROUTE_MISSING", "high",
+                "Human hand-off is defined without a configured route",
+                "The capability inventory identifies human escalation but no outbound route is configured.",
+                "The agent may attempt to escalate without reaching an accountable person or queue.",
+                "Configure and test an explicit outbound route for the hand-off.",
+                "Re-import the complete configuration and verify the route is present.")
+        elif snapshot.handoff_action_count == 0:
+            control_observations.append({
+                "control": "NO_HUMAN_HANDOFF_IDENTIFIED",
+                "detail": "The inspected capability inventory contains no human hand-off action. Confirm this is intentional.",
+            })
 
     # Evidence is not inferred from application claims. Unauthenticated or stale
     # snapshots remain provisional even when their declared settings look safe.
