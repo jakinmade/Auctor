@@ -243,3 +243,7 @@ section{scroll-margin-top:82px}
  .site-footer{display:grid;grid-template-columns:1fr;gap:12px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* Lifecycle selection control */
+.stage-select{display:block;width:100%;min-height:43px;margin-top:9px;padding:10px 12px;border:1px solid #dfe5df;border-radius:3px;background:#fff;color:#34484d;font:600 11px "DM Sans",sans-serif}
+.stage-select:focus{outline:2px solid #8da89a;outline-offset:2px}
