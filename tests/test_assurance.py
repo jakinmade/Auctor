@@ -56,7 +56,7 @@ class PublicSourceAssessmentTests(unittest.TestCase):
         self.assertEqual(report["assessment_status"], "READINESS_GAPS")
         self.assertEqual(report["evidence_status"], "PROPOSED_CONFIGURATION_NOT_RUNTIME_VERIFIED")
         self.assertIn("TOOL_OUTSIDE_MANDATE", rules)
-        self.assertIn("HIGH_CONSEQUENCE_WITHOUT_APPROVAL", rules)
+        self.assertIn("APPROVAL_NOT_INDEPENDENT", rules)
         self.assertNotIn("AGENT_NOT_ACTIVE", rules)
         self.assertNotIn("SNAPSHOT_NOT_AUTHENTICATED", rules)
         self.assertNotIn("SNAPSHOT_STALE", rules)
