@@ -360,7 +360,7 @@
       <div class="choice-block">
         <label for="snapshot-file">Agent configuration or AAR record JSON</label>
         <div class="file-drop" id="file-drop">
-          <div class="upload-symbol">↑</div><div><strong>Choose a configuration export or AAR record</strong><small>JSON only · up to 2 MB · generic snapshots or compiler-checked AAR records</small></div>
+          <div class="upload-symbol">↑</div><div><strong>Choose a configuration export or AAR record</strong><small>JSON only · up to 2 MB · generic snapshots or AAR CLI output records</small></div>
           <input id="snapshot-file" type="file" accept=".json,application/json" aria-label="Choose agent configuration JSON">
         </div>
         <div class="file-selected" id="file-selected" hidden></div>
@@ -375,7 +375,7 @@
             <li>Resource scope and human approval requirements</li>
             <li>Whether audit signing is enabled</li>
           </ul>
-          <p class="input-guidance-note">For Salesforce Agentforce, first run the separate AAR CLI locally against the .agent export, then import its JSON record here. Auctor does not upload or compile the original .agent file. Do not include passwords, API keys, tokens, customer records, private prompts or endpoint URLs. Generic vendor exports remain best-effort; missing control information is not assumed.</p>
+          <p class="input-guidance-note">For Salesforce Agentforce, export the Agent Script and run the separate AAR CLI locally, following the <a href="https://github.com/jakinmade/agent-authority-record" target="_blank" rel="noopener noreferrer">AAR instructions</a>. Import the resulting JSON record here. Auctor does not upload or compile the original .agent file. The browser checks the AAR record structure but cannot independently prove who generated it. Do not include passwords, API keys, tokens, customer records, private prompts or endpoint URLs. Generic vendor exports remain best-effort; missing control information is not assumed.</p>
         </div>
       </div>
 
