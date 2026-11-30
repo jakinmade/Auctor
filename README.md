@@ -80,9 +80,16 @@ No free-text instruction becomes binding policy without human review and approva
 - No unnecessary custody. Do not store raw snapshots, identifiers, credentials or source payloads in application databases, files or task queues.
 - Test concurrency, boundaries, stale data, revocation, rollback, settlement, refunds and failure modes.
 
-## Existing-agent health and repair
+## Agent lifecycle assurance
 
-Auctor's primary commercial use case is to improve agents that organisations already have running. It inspects the agent's effective tools, permissions, mandate, resource scope, approval boundaries and evidence. It diagnoses issues in plain English, recommends the smallest safe correction, and revalidates the agent after an authorised change.
+Auctor supports two assessment stages through the same deterministic control model:
+
+- **Live-agent assurance (primary focus):** review an agent already in operation against its delegated authority, permissions, resource scope, approval boundaries and evidence. Manual snapshots remain provisional unless their source and freshness are independently authenticated.
+- **Pre-live readiness review:** assess a proposed agent configuration before deployment. The readiness path checks the proposed mandate, tools, access, scope, ownership and approval design without treating an inactive agent as a runtime failure. Its receipt is explicitly labelled as a proposed-configuration review and does not claim to verify a deployed or running instance.
+
+Both paths identify control gaps, recommend corrections for an authorised owner, and preserve the distinction between configuration review and authenticated runtime evidence.
+
+Auctor's primary commercial use case remains improving agents that organisations already have running. It inspects the agent's effective tools, permissions, mandate, resource scope, approval boundaries and evidence. It diagnoses issues in plain English, recommends the smallest safe correction, and revalidates the agent after an authorised change.
 
 The current build includes:
 - a browser-side minimiser for JSON agent exports;
