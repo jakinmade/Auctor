@@ -33,6 +33,49 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(len(body["agents"]), 3)
         self.assertIn("synthetic", body["notice"])
 
+    def test_copilot_action_requires_api_key(self):
+        response = self.client.post("/api/v1/copilot/action", json={
+            "agent_id": "agent-procurement-01",
+            "supplier": "Northstar Supplies",
+            "amount_minor": 120000,
+            "currency": "GBP"
+        })
+        self.assertEqual(response.status_code, 503)
+        self.assertNotIn("AUCTOR_COPILOT_API_KEY", response.text)
+
+    def test_copilot_action_rejects_missing_and_invalid_key(self):
+        main.os.environ["AUCTOR_COPILOT_API_KEY"] = "test-secret-key"
+        try:
+            payload = {
+                "agent_id": "agent-procurement-01",
+                "supplier": "Northstar Supplies",
+                "amount_minor": 120000,
+                "currency": "GBP"
+            }
+            missing = self.client.post("/api/v1/copilot/action", json=payload)
+            invalid = self.client.post("/api/v1/copilot/action", json=payload, headers={"X-Auctor-API-Key": "wrong"})
+            self.assertEqual(missing.status_code, 401)
+            self.assertEqual(invalid.status_code, 401)
+            self.assertNotIn("test-secret-key", missing.text + invalid.text)
+        finally:
+            main.os.environ.pop("AUCTOR_COPILOT_API_KEY", None)
+
+    def test_copilot_action_accepts_valid_key_and_returns_engine_decision(self):
+        main.os.environ["AUCTOR_COPILOT_API_KEY"] = "test-secret-key"
+        try:
+            response = self.client.post("/api/v1/copilot/action", json={
+                "agent_id": "agent-procurement-01",
+                "supplier": "Northstar Supplies",
+                "amount_minor": 120000,
+                "currency": "GBP"
+            }, headers={"X-Auctor-API-Key": "test-secret-key"})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["outcome"], "ALLOW")
+            self.assertTrue(response.json()["simulated"])
+            self.assertFalse(response.json()["execution_performed"])
+        finally:
+            main.os.environ.pop("AUCTOR_COPILOT_API_KEY", None)
+
     def test_agent_action_gate_uses_deterministic_engine_and_does_not_execute(self):
         response = self.client.post("/api/v1/agent/action", json={
             "agent_id": "agent-procurement-01",
