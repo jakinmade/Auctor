@@ -72,6 +72,10 @@ class SanitisedTool(BaseModel):
     requires_approval: bool = False
     approval_mode: Literal["none", "inline_cli", "agent_managed", "independent_service"]
     enabled: bool = True
+    invocation_control: Literal["llm", "fixed", "unknown"] = "unknown"
+    availability_condition_present: bool | None = None
+    llm_input_count: int = Field(default=0, ge=0, le=100)
+    user_confirmation_required: bool | None = None
 
 
 class SanitisedAgentSnapshot(BaseModel):
@@ -84,6 +88,12 @@ class SanitisedAgentSnapshot(BaseModel):
     mandate_days_to_expiry: int | None = Field(default=None, ge=-36500, le=36500)
     approved_actions: list[ActionCategory] = Field(default_factory=list, max_length=100)
     tools: list[SanitisedTool] = Field(default_factory=list, max_length=100)
+    capability_record_version: Literal["acr/1"] | None = None
+    capability_source_type: Literal["generic_json_snapshot", "salesforce_agent_script_export", "unknown"] = "unknown"
+    capability_inventory_complete: bool = False
+    subagent_count: int = Field(default=0, ge=0, le=100)
+    handoff_action_count: int = Field(default=0, ge=0, le=100)
+    handoff_route_configured: bool | None = None
     accountable_owner_present: bool | None = None
     audit_signing_enabled: bool | None = None
     redactions: list[RedactionCount] = Field(default_factory=list, max_length=8)
