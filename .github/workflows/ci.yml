@@ -27,6 +27,8 @@ jobs:
         run: node --check web/app.js
       - name: Validate example JSON
         run: python -m json.tool examples/agent-snapshot.example.json > /dev/null
+      - name: Run ACR adapter tests
+        run: node --test tests/test_acr_import.mjs
       - name: Run test suite
         run: python -m unittest discover -s tests -v
 
