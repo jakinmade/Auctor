@@ -92,6 +92,8 @@ class AuthorityPassport(Record):
     issued_at: datetime
     evidence: tuple[EvidenceReference, ...] = Field(default_factory=tuple, max_length=100)
     supersedes_passport_id: str | None = Field(default=None, min_length=1, max_length=120)
+    supersedes_passport_version: int | None = Field(default=None, ge=1)
+    supersedes_fingerprint_sha256: str | None = Field(default=None, pattern=r"^[a-fA-F0-9]{64}$")
     change_reason: str = Field(min_length=1, max_length=500)
 
     @field_validator("valid_from", "valid_until", "issued_at")
@@ -116,6 +118,13 @@ class AuthorityPassport(Record):
             raise ValueError("quantity limit and unit must be supplied together")
         if self.max_action_unit is not None and not self.max_action_unit.strip():
             raise ValueError("max_action_unit must not be blank")
+        lineage = (self.supersedes_passport_id, self.supersedes_passport_version, self.supersedes_fingerprint_sha256)
+        if self.version == 1 and any(value is not None for value in lineage):
+            raise ValueError("initial passport version must not have supersession fields")
+        if self.version > 1 and any(value is None for value in lineage):
+            raise ValueError("later passport versions must reference the prior passport and fingerprint")
+        if self.supersedes_passport_version is not None and self.supersedes_passport_version != self.version - 1:
+            raise ValueError("passport must supersede the immediately preceding version")
         if self.supersedes_passport_id == self.passport_id:
             raise ValueError("a passport cannot supersede itself")
         links = self.delegation_chain
@@ -181,6 +190,8 @@ class PolicyPack(Record):
     status: Literal["DRAFT", "ACTIVE", "RETIRED"]
     effective_from: datetime
     effective_until: datetime | None = None
+    supersedes_version: int | None = Field(default=None, ge=1)
+    supersedes_fingerprint_sha256: str | None = Field(default=None, pattern=r"^[a-fA-F0-9]{64}$")
     controls: tuple[ControlDefinition, ...] = Field(min_length=1, max_length=500)
 
     @field_validator("effective_from", "effective_until")
@@ -194,6 +205,12 @@ class PolicyPack(Record):
     def policy_rules(self):
         if self.effective_until is not None and self.effective_until <= self.effective_from:
             raise ValueError("policy effective_until must be after effective_from")
+        if self.version == 1 and (self.supersedes_version is not None or self.supersedes_fingerprint_sha256 is not None):
+            raise ValueError("initial policy version must not have supersession fields")
+        if self.version > 1 and (self.supersedes_version is None or self.supersedes_fingerprint_sha256 is None):
+            raise ValueError("later policy versions must reference the prior version fingerprint")
+        if self.supersedes_version is not None and self.supersedes_version != self.version - 1:
+            raise ValueError("policy must supersede the immediately preceding version")
         ids = [item.control_id for item in self.controls]
         if len(ids) != len(set(ids)):
             raise ValueError("policy pack must contain one version of each control ID")
@@ -207,8 +224,10 @@ class DecisionProvenance(Record):
     agent_id: str = Field(min_length=1, max_length=120)
     passport_id: str = Field(min_length=1, max_length=120)
     passport_version: int = Field(ge=1)
+    passport_fingerprint_sha256: str = Field(pattern=r"^[a-fA-F0-9]{64}$")
     policy_id: str = Field(min_length=1, max_length=120)
     policy_version: int = Field(ge=1)
+    policy_fingerprint_sha256: str = Field(pattern=r"^[a-fA-F0-9]{64}$")
     control_pack_version: str = Field(min_length=1, max_length=80)
     adapter_version: str = Field(min_length=1, max_length=80)
     decision_engine_version: str = Field(min_length=1, max_length=80)
