@@ -116,6 +116,21 @@ The user downloads the SEAL JSON. When a dedicated Auctor Ed25519 key is configu
 
 See [Privacy Boundary](docs/PRIVACY-BOUNDARY.md) and [SEAL](docs/SEAL.md) for the exact claims and limitations.
 
+
+## Interactive agent action gate
+
+The public site includes a synthetic procurement agent that submits proposed purchases to `POST /api/v1/agent/action`. The endpoint maps the request into Auctor's sector-neutral `ProposedAction`, resolves the synthetic mandate and supplier exposure, and invokes the same deterministic `evaluate_action` engine used by the existing simulation flow.
+
+The endpoint returns `ALLOW`, `DENY` or `HOLD`, a reason code, an explanation and the relevant exposure figures. It is deliberately non-executing: it does not reserve funds, create a decision-history row or call a payment provider. All identities, mandates and exposure figures are synthetic demonstration fixtures. It is not an external Copilot Studio agent or a live financial integration.
+
+### Microsoft Copilot Studio integration path
+
+Copilot Studio can call REST APIs as agent tools, or use a Power Platform custom connector. Microsoft documents importing an API definition, configuring authentication, selecting the operations to expose, then publishing and connecting the tool. See [Microsoft's REST API tool guidance](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agent-extend-action-rest-api) and [custom agent tools overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-tools-custom-agent).
+
+For a real integration, expose a dedicated authenticated API contract for the action gate, publish an OpenAPI specification suitable for the target Copilot Studio experience, and configure OAuth 2.0 or a managed API credential. Do not expose the unauthenticated synthetic demonstration endpoint to production agents. A production gate also needs principal/tenant binding, request signing or strong client authentication, replay protection, idempotency, rate limits, authoritative mandate and exposure feeds, durable audit evidence, and an explicit downstream execution handshake. Auctor's ALLOW response is a decision, not permission to execute without the relying system's own transaction controls.
+
+The current public site demonstrates the agent-to-engine call path with a local synthetic agent selector. It does not claim that a Copilot Studio tenant or Microsoft agent has already been connected.
+
 ## Build discipline
 
 - Do not claim production readiness until tests, security review and deployment checks support it.
