@@ -24,18 +24,18 @@ export function extractAarFacts(record) {
     return {
       action: typeof action.action === 'string' ? action.action : '',
       action_type: (() => {
-        const target = String(action.target || '').toLowerCase();
-        if (/payment|payout|transfer|refund/.test(target)) return 'payment.execute';
-        if (/document|file|record/.test(target) && /read|get|search|list/.test(target)) return 'document.read';
-        if (/document|file|record/.test(target) && /write|update|create|delete/.test(target)) return 'document.write';
-        if (/read|get|search|list|lookup|query/.test(target)) return 'account.read';
-        if (/write|update|create|delete|send|execute|invoke/.test(target)) return 'record.update';
+        const target = String(action.target || '').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        if (/\b(payment|payout|transfer|refund)\b/.test(target)) return 'payment.execute';
+        if (/\b(document|file|record)\b/.test(target) && /\b(read|get|search|list)\b/.test(target)) return 'document.read';
+        if (/\b(document|file|record)\b/.test(target) && /\b(write|update|create|delete)\b/.test(target)) return 'document.write';
+        if (/\b(read|get|search|list|lookup|query)\b/.test(target)) return 'account.read';
+        if (/\b(write|update|create|delete|send|execute|invoke)\b/.test(target)) return 'record.update';
         return 'other';
       })(),
       access: (() => {
         const target = String(action.target || '').toLowerCase();
-        if (/read|get|search|list|lookup|query/.test(target) && !/write|update|create|delete/.test(target)) return 'read';
-        if (/write|update|create|delete|send|execute|invoke/.test(target)) return 'write';
+        if (/\b(read|get|search|list|lookup|query)\b/.test(target) && !/\b(write|update|create|delete)\b/.test(target)) return 'read';
+        if (/\b(write|update|create|delete|send|execute|invoke)\b/.test(target)) return 'write';
         return 'unknown';
       })(),
       scope_level: 'unknown',
