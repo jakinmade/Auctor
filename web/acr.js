@@ -23,6 +23,25 @@ export function extractAarFacts(record) {
     if (inputs > 100) throw new Error('An AAR action contains too many model-populated inputs.');
     return {
       action: typeof action.action === 'string' ? action.action : '',
+      action_type: (() => {
+        const target = String(action.target || '').toLowerCase();
+        if (/payment|payout|transfer|refund/.test(target)) return 'payment.execute';
+        if (/document|file|record/.test(target) && /read|get|search|list/.test(target)) return 'document.read';
+        if (/document|file|record/.test(target) && /write|update|create|delete/.test(target)) return 'document.write';
+        if (/read|get|search|list|lookup|query/.test(target)) return 'account.read';
+        if (/write|update|create|delete|send|execute|invoke/.test(target)) return 'record.update';
+        return 'other';
+      })(),
+      access: (() => {
+        const target = String(action.target || '').toLowerCase();
+        if (/read|get|search|list|lookup|query/.test(target) && !/write|update|create|delete/.test(target)) return 'read';
+        if (/write|update|create|delete|send|execute|invoke/.test(target)) return 'write';
+        return 'unknown';
+      })(),
+      scope_level: 'unknown',
+      requires_approval: action.user_confirmation === true,
+      approval_mode: action.user_confirmation === true ? 'agent_managed' : 'none',
+      enabled: true,
       decided_by: action.decided_by === 'LLM' ? 'llm' : action.decided_by === 'Fixed logic' ? 'fixed' : 'unknown',
       condition_present: action.condition !== null && action.condition !== undefined && String(action.condition).trim() !== '',
       llm_input_count: inputs,
