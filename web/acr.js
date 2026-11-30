@@ -33,7 +33,7 @@ export function extractAarFacts(record) {
         return 'other';
       })(),
       access: (() => {
-        const target = String(action.target || '').toLowerCase();
+        const target = String(action.target || '').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
         if (/\b(read|get|search|list|lookup|query)\b/.test(target) && !/\b(write|update|create|delete)\b/.test(target)) return 'read';
         if (/\b(write|update|create|delete|send|execute|invoke)\b/.test(target)) return 'write';
         return 'unknown';
