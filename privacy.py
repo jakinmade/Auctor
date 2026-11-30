@@ -89,7 +89,7 @@ class SanitisedAgentSnapshot(BaseModel):
     approved_actions: list[ActionCategory] = Field(default_factory=list, max_length=100)
     tools: list[SanitisedTool] = Field(default_factory=list, max_length=100)
     capability_record_version: Literal["acr/1"] | None = None
-    capability_source_type: Literal["generic_json_snapshot", "salesforce_agent_script_export", "unknown"] = "unknown"
+    capability_source_type: Literal["generic_json_snapshot", "salesforce_agent_authority_record", "unknown"] = "unknown"
     capability_inventory_complete: bool = False
     subagent_count: int = Field(default=0, ge=0, le=100)
     handoff_action_count: int = Field(default=0, ge=0, le=100)
