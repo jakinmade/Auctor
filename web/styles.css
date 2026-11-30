@@ -502,3 +502,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
  .header-status{display:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.primary-link,.primary-button,.agent-run-button{transition:none}}
+
+.copilot-bridge-links{display:grid;gap:11px;flex:none}
+.copilot-bridge-links a{color:#456c5c;font:700 9px "DM Sans";text-decoration:none;border-bottom:1px solid #aab9a9;padding-bottom:5px;white-space:nowrap}
+.copilot-bridge-links a:first-child{color:#263f3f}
+@media(max-width:820px){.copilot-bridge-links{display:flex;flex-wrap:wrap}}
