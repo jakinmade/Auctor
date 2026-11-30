@@ -125,6 +125,7 @@ def issue_seal(
             "mandate_status": mandate_status,
         },
         "assessment": {
+            "stage": report.get("assessment_stage", "LIVE"),
             "basis": assessment_basis,
             "status": report.get("assessment_status", "UNKNOWN"),
             "evidence_status": report.get("evidence_status", "UNVERIFIED"),
