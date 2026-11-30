@@ -39,8 +39,8 @@ export function extractAarFacts(record) {
         return 'unknown';
       })(),
       scope_level: 'unknown',
-      requires_approval: action.user_confirmation === true,
-      approval_mode: action.user_confirmation === true ? 'agent_managed' : 'none',
+      requires_approval: false,
+      approval_mode: 'none',
       enabled: true,
       decided_by: action.decided_by === 'LLM' ? 'llm' : action.decided_by === 'Fixed logic' ? 'fixed' : 'unknown',
       condition_present: action.condition !== null && action.condition !== undefined && String(action.condition).trim() !== '',
