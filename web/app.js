@@ -484,3 +484,51 @@ $("demo-download-seal").addEventListener("click",()=>{
 $("demo-restart").addEventListener("click",startGuidedDemo);
 
 loadProfiles();
+
+
+/* Interactive agent-to-engine demonstration. */
+const gateForm=$("agent-action-form");
+if(gateForm){
+  gateForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const button=$("agent-run-button");
+    const result=$("agent-gate-result");
+    const amount=Number($("gate-amount").value);
+    if(!Number.isFinite(amount)||amount<=0){result.hidden=false;result.textContent="Enter a valid amount greater than zero.";return;}
+    button.disabled=true;button.textContent="Auctor is evaluating…";
+    result.hidden=true;
+    try{
+      const decision=await api("/api/v1/agent/action",{
+        method:"POST",
+        body:JSON.stringify({
+          agent_id:$("gate-agent").value,
+          supplier:$("gate-supplier").value,
+          amount_minor:Math.round(amount*100),
+          currency:"GBP"
+        })
+      });
+      const outcome=String(decision.outcome||"HOLD").toLowerCase();
+      const pounds=value=>value==null?"Not available":new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(value/100);
+      result.className="agent-gate-result outcome-"+outcome;
+      result.innerHTML=
+        '<div class="gate-result-top"><span class="gate-result-label">AUCTOR DECISION</span><span class="gate-outcome">'+safeText(decision.outcome)+'</span></div>'+
+        '<h3>'+safeText(decision.explanation)+'</h3>'+
+        '<div class="gate-reason"><span>REASON CODE</span><strong>'+safeText(decision.reason_code)+'</strong></div>'+
+        '<div class="gate-exposure">'+
+          '<div><span>Current exposure</span><strong>'+pounds(decision.current_exposure_minor)+'</strong></div>'+
+          '<div><span>Proposed exposure</span><strong>'+pounds(decision.proposed_exposure_minor)+'</strong></div>'+
+          '<div><span>Approved limit</span><strong>'+pounds(decision.limit_minor)+'</strong></div>'+
+        '</div>'+
+        '<div class="gate-result-foot"><span>✓ Evaluated by Auctor deterministic engine</span><span>SIMULATION · NO PAYMENT EXECUTED</span></div>';
+      result.hidden=false;
+      result.scrollIntoView({behavior:"smooth",block:"nearest"});
+    }catch(error){
+      result.className="agent-gate-result outcome-error";
+      result.hidden=false;
+      result.textContent=error.message;
+    }finally{
+      button.disabled=false;
+      button.innerHTML='Send action to Auctor <span>→</span>';
+    }
+  });
+}
