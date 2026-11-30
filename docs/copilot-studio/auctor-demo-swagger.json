@@ -1,0 +1,145 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Auctor Agent Action Gate — Demonstration",
+    "version": "1.0.0",
+    "description": "Synthetic demonstration API. Evaluates a proposed procurement action through Auctor's deterministic authority and exposure engine. It never executes a payment, reserves funds or connects to a financial institution. Do not use this unauthenticated demo API for production workloads."
+  },
+  "host": "auctor-demo-production.up.railway.app",
+  "basePath": "/api/v1",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/agent/action": {
+      "post": {
+        "operationId": "evaluateSyntheticAgentAction",
+        "summary": "Evaluate a proposed agent action",
+        "description": "Submit a synthetic procurement agent's proposed purchase. Returns ALLOW, DENY or HOLD with the reason and exposure figures. Simulation only; no execution or persistence.",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AgentActionRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deterministic decision result",
+            "schema": {
+              "$ref": "#/definitions/AgentActionDecision"
+            }
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "AgentActionRequest": {
+      "type": "object",
+      "required": [
+        "agent_id",
+        "supplier",
+        "amount_minor",
+        "currency"
+      ],
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "description": "Synthetic demonstration agent identifier. Use agent-procurement-01, agent-procurement-02, agent-expired-03 or unknown-agent-99."
+        },
+        "supplier": {
+          "type": "string",
+          "description": "Synthetic supplier name. Use Northstar Supplies, Apex Payments or Unapproved Supplier."
+        },
+        "amount_minor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000000,
+          "description": "Proposed amount in pence. For example £1,200.00 is 120000."
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "GBP"
+          ],
+          "default": "GBP"
+        }
+      }
+    },
+    "AgentActionDecision": {
+      "type": "object",
+      "properties": {
+        "agent_id": {
+          "type": "string"
+        },
+        "supplier": {
+          "type": "string"
+        },
+        "amount_minor": {
+          "type": "integer"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "ALLOW",
+            "DENY",
+            "HOLD"
+          ]
+        },
+        "reason_code": {
+          "type": "string"
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "current_exposure_minor": {
+          "type": "integer",
+          "x_nullable": true
+        },
+        "proposed_exposure_minor": {
+          "type": "integer",
+          "x_nullable": true
+        },
+        "limit_minor": {
+          "type": "integer",
+          "x_nullable": true
+        },
+        "evaluated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "simulated": {
+          "type": "boolean",
+          "enum": [
+            true
+          ]
+        },
+        "execution_performed": {
+          "type": "boolean",
+          "enum": [
+            false
+          ]
+        },
+        "important": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
