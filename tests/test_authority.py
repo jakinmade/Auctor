@@ -128,6 +128,16 @@ class AuthorityPassportTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             AuthorityPassport.model_validate(data)
 
+    def test_later_passport_version_requires_immediate_predecessor_and_fingerprint(self):
+        with self.assertRaises(ValidationError):
+            passport(version=2)
+        with self.assertRaises(ValidationError):
+            passport(version=3, supersedes_passport_id="pass-1",
+                     supersedes_passport_version=1, supersedes_fingerprint_sha256="b" * 64)
+        valid = passport(version=2, supersedes_passport_id="pass-0",
+                         supersedes_passport_version=1, supersedes_fingerprint_sha256="b" * 64)
+        self.assertEqual(valid.version, 2)
+
 
 class PolicyAndProvenanceTests(unittest.TestCase):
     def control(self, **overrides):
@@ -162,6 +172,25 @@ class PolicyAndProvenanceTests(unittest.TestCase):
                 effective_from=NOW, effective_until=NOW, controls=(self.control(),),
             )
 
+    def test_later_policy_version_requires_prior_fingerprint(self):
+        with self.assertRaises(ValidationError):
+            PolicyPack(
+                policy_id="baseline", version=2, status="ACTIVE",
+                effective_from=NOW, controls=(self.control(),),
+            )
+        with self.assertRaises(ValidationError):
+            PolicyPack(
+                policy_id="baseline", version=3, status="ACTIVE",
+                effective_from=NOW, supersedes_version=1,
+                supersedes_fingerprint_sha256="c" * 64, controls=(self.control(),),
+            )
+        valid = PolicyPack(
+            policy_id="baseline", version=2, status="ACTIVE",
+            effective_from=NOW, supersedes_version=1,
+            supersedes_fingerprint_sha256="c" * 64, controls=(self.control(),),
+        )
+        self.assertEqual(valid.version, 2)
+
     def test_control_outcomes_must_be_unique(self):
         with self.assertRaises(ValidationError):
             self.control(outcomes=("PASS", "PASS"))
@@ -169,7 +198,8 @@ class PolicyAndProvenanceTests(unittest.TestCase):
     def test_decision_provenance_requires_version_references(self):
         record = DecisionProvenance(
             decision_id="dec-1", evaluated_at=NOW, principal_id="org-1", agent_id="agent-1",
-            passport_id="pass-1", passport_version=1, policy_id="baseline", policy_version=2,
+            passport_id="pass-1", passport_version=1, passport_fingerprint_sha256="a" * 64,
+            policy_id="baseline", policy_version=2, policy_fingerprint_sha256="b" * 64,
             control_pack_version="1.0.0", adapter_version="1.0.0",
             decision_engine_version="0.1.0", receipt_schema_version="auctor-seal/1",
             evidence_digests=("A" * 64,),
@@ -180,9 +210,20 @@ class PolicyAndProvenanceTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             DecisionProvenance(
                 decision_id="dec-1", evaluated_at=NOW, principal_id="org-1", agent_id="agent-1",
-                passport_id="pass-1", passport_version=1, policy_id="baseline", policy_version=1,
+                passport_id="pass-1", passport_version=1, passport_fingerprint_sha256="a" * 64,
+                policy_id="baseline", policy_version=1, policy_fingerprint_sha256="b" * 64,
                 control_pack_version="1", adapter_version="1", decision_engine_version="1",
                 receipt_schema_version="1", evidence_digests=("bad",),
+            )
+
+    def test_invalid_passport_or_policy_fingerprint_rejected(self):
+        with self.assertRaises(ValidationError):
+            DecisionProvenance(
+                decision_id="dec-1", evaluated_at=NOW, principal_id="org-1", agent_id="agent-1",
+                passport_id="pass-1", passport_version=1, passport_fingerprint_sha256="bad",
+                policy_id="baseline", policy_version=1, policy_fingerprint_sha256="b" * 64,
+                control_pack_version="1", adapter_version="1", decision_engine_version="1",
+                receipt_schema_version="1",
             )
 
     def test_naive_decision_timestamp_rejected(self):
@@ -190,7 +231,8 @@ class PolicyAndProvenanceTests(unittest.TestCase):
             DecisionProvenance(
                 decision_id="dec-1", evaluated_at=datetime(2026, 11, 30, 12, 0),
                 principal_id="org-1", agent_id="agent-1", passport_id="pass-1",
-                passport_version=1, policy_id="baseline", policy_version=1,
+                passport_version=1, passport_fingerprint_sha256="a" * 64,
+                policy_id="baseline", policy_version=1, policy_fingerprint_sha256="b" * 64,
                 control_pack_version="1", adapter_version="1", decision_engine_version="1",
                 receipt_schema_version="1",
             )
@@ -202,7 +244,9 @@ class PolicyAndProvenanceTests(unittest.TestCase):
         self.assertEqual(len(canonical_fingerprint(a)), 64)
 
     def test_fingerprint_changes_when_version_changes(self):
-        self.assertNotEqual(canonical_fingerprint(passport()), canonical_fingerprint(passport(version=2)))
+        revised = passport(version=2, supersedes_passport_id="pass-0",
+                           supersedes_passport_version=1, supersedes_fingerprint_sha256="b" * 64)
+        self.assertNotEqual(canonical_fingerprint(passport()), canonical_fingerprint(revised))
 
 
 if __name__ == "__main__":
