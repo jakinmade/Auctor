@@ -123,6 +123,10 @@ def to_internal_snapshot(request: SanitisedAgentSnapshot, *, now: datetime | Non
             requires_approval=tool.requires_approval,
             approval_mode=tool.approval_mode,
             enabled=tool.enabled,
+            invocation_control=tool.invocation_control,
+            availability_condition_present=tool.availability_condition_present,
+            llm_input_count=tool.llm_input_count,
+            user_confirmation_required=tool.user_confirmation_required,
         )
         for tool in request.tools
     ]
