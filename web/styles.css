@@ -247,3 +247,15 @@ section{scroll-margin-top:82px}
 /* Lifecycle selection control */
 .stage-select{display:block;width:100%;min-height:43px;margin-top:9px;padding:10px 12px;border:1px solid #dfe5df;border-radius:3px;background:#fff;color:#34484d;font:600 11px "DM Sans",sans-serif}
 .stage-select:focus{outline:2px solid #8da89a;outline-offset:2px}
+
+/* Make the two lifecycle entry points visibly converge into one assurance path. */
+.diagram-lane{position:relative}
+.diagram-lane:after{content:"";position:absolute;left:50%;bottom:-13px;height:13px;border-left:1px solid #b9b5a9}
+.diagram-join{position:relative}
+.diagram-join:before{content:"";position:absolute;top:0;left:25%;right:25%;border-top:1px solid #b9b5a9}
+.diagram-join span{position:relative;z-index:1}
+@media(max-width:650px){
+ .diagram-lane:after{left:18px;bottom:-9px;height:9px}
+ .diagram-join:before{left:18px;right:auto;top:0;bottom:0;height:auto;border-top:0;border-left:1px solid #b9b5a9}
+ .diagram-join span{margin-left:-50%}
+}
