@@ -1,0 +1,41 @@
+const boundedCount = value => Number.isInteger(value) && value >= 0 && value <= 100 ? value : null;
+
+/** Recognise an AAR JSON record produced by the compiler-backed AAR CLI.
+ * This checks its record shape only; it does not authenticate the file or
+ * prove that the source export is the currently deployed agent.
+ */
+export function extractAarFacts(record) {
+  if (!record || typeof record !== 'object' || Array.isArray(record)) return null;
+  if (record.record_type !== 'Agent Authority Record') return null;
+  if (typeof record.rules_version !== 'string' || !record.rules_version.startsWith('AAR-rules ')) return null;
+  const summary = record.summary;
+  if (!summary || typeof summary !== 'object' || Array.isArray(summary) || !Array.isArray(record.actions)) return null;
+  if (record.actions.length > 100) throw new Error('This AAR contains more than 100 executable actions. Split the assessment or reduce the export.');
+  const subagents = boundedCount(summary.subagents);
+  const executableActions = boundedCount(summary.executable_actions);
+  const handoffActions = boundedCount(summary.hand_off_actions);
+  const routedConnections = boundedCount(summary.routed_connections);
+  if ([subagents, executableActions, handoffActions, routedConnections].some(value => value === null)) return null;
+  if (executableActions !== record.actions.length) return null;
+  const actions = record.actions.map(action => {
+    if (!action || typeof action !== 'object' || Array.isArray(action)) throw new Error('The AAR action inventory contains an invalid entry.');
+    const inputs = Array.isArray(action.llm_filled_inputs) ? action.llm_filled_inputs.length : 0;
+    if (inputs > 100) throw new Error('An AAR action contains too many model-populated inputs.');
+    return {
+      action: typeof action.action === 'string' ? action.action : '',
+      decided_by: action.decided_by === 'LLM' ? 'llm' : action.decided_by === 'Fixed logic' ? 'fixed' : 'unknown',
+      condition_present: action.condition !== null && action.condition !== undefined && String(action.condition).trim() !== '',
+      llm_input_count: inputs,
+      user_confirmation_required: typeof action.user_confirmation === 'boolean' ? action.user_confirmation : null
+    };
+  });
+  return {
+    source_type: 'salesforce_agent_authority_record',
+    inventory_complete: true,
+    subagent_count: subagents,
+    executable_action_count: executableActions,
+    handoff_action_count: handoffActions,
+    handoff_route_configured: routedConnections > 0,
+    actions
+  };
+}
