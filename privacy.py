@@ -154,4 +154,8 @@ def to_internal_snapshot(request: SanitisedAgentSnapshot, *, now: datetime | Non
             configuration_fingerprint=None,
         ),
         audit_signing_enabled=request.audit_signing_enabled,
+        capability_inventory_complete=request.capability_inventory_complete,
+        subagent_count=request.subagent_count,
+        handoff_action_count=request.handoff_action_count,
+        handoff_route_configured=request.handoff_route_configured,
     )
