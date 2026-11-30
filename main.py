@@ -50,6 +50,13 @@ class SimulateRequest(BaseModel):
     reference: str | None = Field(default=None, max_length=80)
 
 
+class AgentActionGateRequest(BaseModel):
+    agent_id: str = Field(min_length=1, max_length=80)
+    supplier: str = Field(min_length=2, max_length=100)
+    amount_minor: int = Field(gt=0, le=100_000_000)
+    currency: Literal["GBP"] = "GBP"
+
+
 class AssuranceAssessRequest(BaseModel):
     profile_id: Literal[
         "payments-agent-needs-repair",
@@ -284,6 +291,40 @@ def assurance_assess(request: AssuranceAssessRequest):
             "Auctor has not connected to or changed an external agent. "
             "This result is based only on the supplied sample or pinned public source code."
         ),
+    }
+
+
+@app.post("/api/v1/agent/action")
+def agent_action_gate(request: AgentActionGateRequest):
+    """Receive a synthetic agent proposal and evaluate it through the real decision engine."""
+    decision_time = datetime.now(timezone.utc)
+    agent_data = AGENTS.get(request.agent_id)
+    authority = authority_for_agent(request.agent_id, PRINCIPAL["id"], agent_data) if agent_data else None
+    current = EXPOSURE.get(request.supplier)
+    exposure = supplier_exposure(
+        PRINCIPAL["id"], request.supplier, current,
+        PRINCIPAL["supplier_limit_minor"], decision_time, request.currency
+    ) if current is not None else None
+    action = proposed_purchase(
+        PRINCIPAL["id"], request.agent_id, request.supplier,
+        request.amount_minor, request.currency
+    )
+    decision = evaluate_action(action, authority, exposure, now=decision_time)
+    return {
+        "agent_id": request.agent_id,
+        "supplier": request.supplier,
+        "amount_minor": request.amount_minor,
+        "currency": request.currency,
+        "outcome": decision.outcome,
+        "reason_code": decision.reason_code,
+        "explanation": decision.plain_english,
+        "current_exposure_minor": decision.current_quantity,
+        "proposed_exposure_minor": decision.proposed_quantity,
+        "limit_minor": decision.limit_quantity,
+        "evaluated_at": decision_time.isoformat(),
+        "simulated": True,
+        "execution_performed": False,
+        "important": "Synthetic agent proposal only. No funds are reserved and no payment is executed."
     }
 
 
