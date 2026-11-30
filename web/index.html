@@ -358,9 +358,9 @@
         <div class="small-note" id="assessment-stage-help">Pre-deployment reviews assess the proposed configuration. They do not claim to verify a running agent.</div>
       </div>
       <div class="choice-block">
-        <label for="snapshot-file">Agent configuration JSON</label>
+        <label for="snapshot-file">Agent configuration or AAR record JSON</label>
         <div class="file-drop" id="file-drop">
-          <div class="upload-symbol">↑</div><div><strong>Choose a configuration export</strong><small>JSON only · up to 2 MB · stays in this browser</small></div>
+          <div class="upload-symbol">↑</div><div><strong>Choose a configuration export or AAR record</strong><small>JSON only · up to 2 MB · generic snapshots or compiler-checked AAR records</small></div>
           <input id="snapshot-file" type="file" accept=".json,application/json" aria-label="Choose agent configuration JSON">
         </div>
         <div class="file-selected" id="file-selected" hidden></div>
@@ -375,7 +375,7 @@
             <li>Resource scope and human approval requirements</li>
             <li>Whether audit signing is enabled</li>
           </ul>
-          <p class="input-guidance-note">Do not include passwords, API keys, tokens, customer records, private prompts or endpoint URLs. Vendor export formats differ. Auctor reads recognised fields only; missing or unrecognised control information is not assumed.</p>
+          <p class="input-guidance-note">For Salesforce Agentforce, first run the separate AAR CLI locally against the .agent export, then import its JSON record here. Auctor does not upload or compile the original .agent file. Do not include passwords, API keys, tokens, customer records, private prompts or endpoint URLs. Generic vendor exports remain best-effort; missing control information is not assumed.</p>
         </div>
       </div>
 
@@ -413,6 +413,6 @@
   <div class="footer-contact"><span>ENQUIRIES & PARTNERSHIPS</span><a href="mailto:john@akinmade.co.uk">john@akinmade.co.uk</a></div>
   <div class="footer-legal"><span>Independent agent assurance.</span><span>SYNTHETIC DEMONSTRATION · NOT A CERTIFICATION</span></div>
 </footer>
-<script src="/assets/app.js" defer></script>
+<script type="module" src="/assets/app.js"></script>
 </body>
 </html>
