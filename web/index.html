@@ -255,6 +255,14 @@
       </div>
       <div class="or-divider"><span>OR INSPECT YOUR OWN EXPORT</span></div>
       <div class="choice-block">
+        <label for="assessment-stage">When is this agent in its lifecycle?</label>
+        <select id="assessment-stage" class="stage-select" aria-describedby="assessment-stage-help">
+          <option value="live">Already live · review current controls</option>
+          <option value="pre_live">Not yet live · check deployment readiness</option>
+        </select>
+        <div class="small-note" id="assessment-stage-help">Pre-deployment reviews assess the proposed configuration. They do not claim to verify a running agent.</div>
+      </div>
+      <div class="choice-block">
         <label for="snapshot-file">Agent configuration JSON</label>
         <div class="file-drop" id="file-drop">
           <div class="upload-symbol">↑</div><div><strong>Choose a configuration export</strong><small>JSON only · up to 2 MB · stays in this browser</small></div>
