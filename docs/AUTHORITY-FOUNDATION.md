@@ -14,14 +14,15 @@ This release defines immutable, versioned domain records for delegated authority
 
 1. Passport and policy records are immutable and reject unknown fields.
 2. Passport versions are positive and each passport is bound to a tenant, principal, agent, platform and environment.
-3. The delegation chain starts at the principal, has continuous parent and identity references, and ends at the agent.
-4. Delegation issuer and approver are distinct; an optional reviewer is distinct from both.
-5. Timestamps must be timezone-aware and validity windows must be ordered.
-6. Quantity limits and units are supplied together.
-7. Delegation and evidence identifiers are unique within a passport.
-8. Expiry and not-yet-valid states are derived without mutating the issued record.
-9. A policy pack contains one explicit version of each stable control ID.
-10. Decision provenance binds passport, policy, control-pack, adapter, engine and receipt-schema versions plus evidence digests.
+3. Every passport version after the initial version must reference the immediately preceding passport version and its SHA-256 fingerprint.
+4. The delegation chain starts at the principal, has continuous parent and identity references, and ends at the agent.
+5. Delegation issuer and approver are distinct; an optional reviewer is distinct from both.
+6. Timestamps must be timezone-aware and validity windows must be ordered.
+7. Quantity limits and units are supplied together.
+8. Delegation and evidence identifiers are unique within a passport.
+9. Expiry and not-yet-valid states are derived without mutating the issued record.
+10. A policy pack contains one explicit version of each stable control ID; later policy versions reference the immediately preceding version fingerprint.
+11. Decision provenance binds passport and policy versions and fingerprints, control-pack, adapter, engine and receipt-schema versions, plus evidence digests.
 
 ## Trust boundaries
 
