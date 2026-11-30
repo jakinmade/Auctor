@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import os
+import secrets
 import sqlite3
 import uuid
 from contextlib import contextmanager
@@ -294,9 +295,7 @@ def assurance_assess(request: AssuranceAssessRequest):
     }
 
 
-@app.post("/api/v1/agent/action")
-def agent_action_gate(request: AgentActionGateRequest):
-    """Receive a synthetic agent proposal and evaluate it through the real decision engine."""
+def _evaluate_agent_action(request: AgentActionGateRequest):
     decision_time = datetime.now(timezone.utc)
     agent_data = AGENTS.get(request.agent_id)
     authority = authority_for_agent(request.agent_id, PRINCIPAL["id"], agent_data) if agent_data else None
@@ -326,6 +325,24 @@ def agent_action_gate(request: AgentActionGateRequest):
         "execution_performed": False,
         "important": "Synthetic agent proposal only. No funds are reserved and no payment is executed."
     }
+
+
+@app.post("/api/v1/agent/action")
+def agent_action_gate(request: AgentActionGateRequest):
+    """Public synthetic walkthrough only. No external side effects or persistence."""
+    return _evaluate_agent_action(request)
+
+
+@app.post("/api/v1/copilot/action")
+def copilot_agent_action_gate(request: AgentActionGateRequest, http_request: Request):
+    """Authenticated endpoint for a Copilot Studio demo connector."""
+    configured_key = os.getenv("AUCTOR_COPILOT_API_KEY", "")
+    supplied_key = http_request.headers.get("X-Auctor-API-Key", "")
+    if not configured_key:
+        raise HTTPException(status_code=503, detail="Copilot integration is not configured.")
+    if not supplied_key or not secrets.compare_digest(supplied_key, configured_key):
+        raise HTTPException(status_code=401, detail="Auctor API authentication failed.")
+    return _evaluate_agent_action(request)
 
 
 @app.post("/api/v1/simulate")
