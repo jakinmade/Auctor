@@ -121,7 +121,15 @@ function localMinimise(raw, assessmentStage="live") {
       scope_level:scopeCategory(getPath(item,["scope","resources","resource_scope"])),
       requires_approval:approval.requires,
       approval_mode:approval.mode,
-      enabled:getPath(item,["enabled","active"]) !== false
+      enabled:getPath(item,["enabled","active"]) !== false,
+      invocation_control:mapStatus(getPath(item,["decided_by","invocation_control","selection_mode"]),["llm","fixed"],"unknown"),
+      availability_condition_present:typeof getPath(item,["condition","availability_condition","available_when"])==="string"
+        ? Boolean(String(getPath(item,["condition","availability_condition","available_when"])).trim())
+        : (typeof getPath(item,["condition_present","availability_condition_present"])==="boolean"
+          ? getPath(item,["condition_present","availability_condition_present"]) : null),
+      llm_input_count:Math.min(100,arr(getPath(item,["llm_filled_inputs","llm_inputs","model_inputs"])).length),
+      user_confirmation_required:typeof getPath(item,["user_confirmation","require_user_confirmation","user_confirmation_required"])==="boolean"
+        ? Boolean(getPath(item,["user_confirmation","require_user_confirmation","user_confirmation_required"])) : null
     };
   });
   const env=mapStatus(getPath(root,["environment","env"]),["production","staging","sandbox","development"]);
@@ -155,6 +163,13 @@ function localMinimise(raw, assessmentStage="live") {
     mandate_days_to_expiry:expiryDays(mandate),
     approved_actions:[...new Set(approvedActions)],
     tools:sanitisedTools,
+    capability_record_version:"acr/1",
+    capability_source_type:"generic_json_snapshot",
+    capability_inventory_complete:rawTools.length>0 && rawTools.length<=100,
+    subagent_count:Math.min(100,arr(getPath(root,["subagents","agents","nodes"])).length),
+    handoff_action_count:Math.min(100,arr(getPath(root,["handoff_actions","escalations"])).length),
+    handoff_route_configured:typeof getPath(root,["handoff_route_configured","outbound_route_configured"])==="boolean"
+      ? Boolean(getPath(root,["handoff_route_configured","outbound_route_configured"])) : null,
     accountable_owner_present:owner!==undefined && owner!==null && owner!=="",
     audit_signing_enabled:typeof audit==="boolean" ? audit : null,
     redactions,
