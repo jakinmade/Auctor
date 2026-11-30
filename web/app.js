@@ -1,3 +1,4 @@
+import { extractAarFacts } from "./acr.js";
 const $ = id => document.getElementById(id);
 const safeText = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -108,8 +109,9 @@ function localMinimise(raw, assessmentStage="live") {
   // Only fixed control fields are read below. No source names, text, IDs or values
   // are added to the returned object. Unknown properties are counted and dropped.
   const root=raw && typeof raw==="object" && !Array.isArray(raw) ? raw : {};
+  const aar=extractAarFacts(root);
   const mandate=getPath(root,["mandate","authority","delegation"]) || {};
-  const rawTools=arr(getPath(root,["tools","tool_catalog","capabilities"])).slice(0,100);
+  const rawTools=aar ? aar.actions : arr(getPath(root,["tools","tool_catalog","capabilities"])).slice(0,100);
   const approvedActions=arr(getPath(mandate,["approved_actions","allowed_actions","actions"])).slice(0,100).map(mapAction);
   const sanitisedTools=rawTools.map((tool,index)=>{
     const item=tool && typeof tool==="object" ? tool : {};
@@ -171,12 +173,13 @@ function localMinimise(raw, assessmentStage="live") {
     approved_actions:[...new Set(approvedActions)],
     tools:sanitisedTools,
     capability_record_version:"acr/1",
-    capability_source_type:"generic_json_snapshot",
-    capability_inventory_complete:rawTools.length>0 && rawTools.length<=100,
-    subagent_count:Math.min(100,arr(getPath(root,["subagents","agents","nodes"])).length),
-    handoff_action_count:Math.min(100,arr(getPath(root,["handoff_actions","escalations"])).length),
-    handoff_route_configured:typeof getPath(root,["handoff_route_configured","outbound_route_configured"])==="boolean"
-      ? Boolean(getPath(root,["handoff_route_configured","outbound_route_configured"])) : null,
+    capability_source_type:aar ? aar.source_type : "generic_json_snapshot",
+    capability_inventory_complete:aar ? aar.inventory_complete : rawTools.length>0 && rawTools.length<=100,
+    subagent_count:aar ? aar.subagent_count : Math.min(100,arr(getPath(root,["subagents","agents","nodes"])).length),
+    handoff_action_count:aar ? aar.handoff_action_count : Math.min(100,arr(getPath(root,["handoff_actions","escalations"])).length),
+    handoff_route_configured:aar ? aar.handoff_route_configured :
+      (typeof getPath(root,["handoff_route_configured","outbound_route_configured"])==="boolean"
+        ? Boolean(getPath(root,["handoff_route_configured","outbound_route_configured"])) : null),
     accountable_owner_present:owner!==undefined && owner!==null && owner!=="",
     audit_signing_enabled:typeof audit==="boolean" ? audit : null,
     redactions,
