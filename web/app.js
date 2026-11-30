@@ -136,7 +136,7 @@ function localMinimise(raw, assessmentStage="live") {
           ? getPath(item,["condition","availability_condition","available_when"])!==null
             && String(getPath(item,["condition","availability_condition","available_when"])).trim()!==""
           : null),
-      llm_input_count:Math.min(100,arr(getPath(item,["llm_filled_inputs","llm_inputs","model_inputs"])).length),
+      llm_input_count:Math.min(100,Number.isInteger(getPath(item,["llm_input_count"])) ? getPath(item,["llm_input_count"]) : arr(getPath(item,["llm_filled_inputs","llm_inputs","model_inputs"])).length),
       user_confirmation_required:typeof getPath(item,["user_confirmation","require_user_confirmation","user_confirmation_required"])==="boolean"
         ? Boolean(getPath(item,["user_confirmation","require_user_confirmation","user_confirmation_required"])) : null
     };
@@ -174,7 +174,7 @@ function localMinimise(raw, assessmentStage="live") {
     tools:sanitisedTools,
     capability_record_version:"acr/1",
     capability_source_type:aar ? aar.source_type : "generic_json_snapshot",
-    capability_inventory_complete:aar ? aar.inventory_complete : rawTools.length>0 && rawTools.length<=100,
+    capability_inventory_complete:aar ? aar.inventory_complete : rawTools.length>0 && arr(getPath(root,["tools","tool_catalog","capabilities"])).length<=100,
     subagent_count:aar ? aar.subagent_count : Math.min(100,arr(getPath(root,["subagents","agents","nodes"])).length),
     handoff_action_count:aar ? aar.handoff_action_count : Math.min(100,arr(getPath(root,["handoff_actions","escalations"])).length),
     handoff_route_configured:aar ? aar.handoff_route_configured :
