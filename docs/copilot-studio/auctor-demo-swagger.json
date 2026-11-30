@@ -1,9 +1,9 @@
 {
   "swagger": "2.0",
   "info": {
-    "title": "Auctor Agent Action Gate — Demonstration",
+    "title": "Auctor Copilot Studio Action Gate",
     "version": "1.0.0",
-    "description": "Synthetic demonstration API. Evaluates a proposed procurement action through Auctor's deterministic authority and exposure engine. It never executes a payment, reserves funds or connects to a financial institution. Do not use this unauthenticated demo API for production workloads."
+    "description": "Authenticated synthetic demonstration endpoint for Microsoft Copilot Studio. Uses Auctor's deterministic authority and exposure engine. No payment execution, reservation or financial institution connection."
   },
   "host": "auctor-demo-production.up.railway.app",
   "basePath": "/api/v1",
@@ -41,6 +41,45 @@
           },
           "422": {
             "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/copilot/action": {
+      "post": {
+        "operationId": "evaluateCopilotAgentAction",
+        "summary": "Submit a proposed action for independent Auctor evaluation",
+        "description": "Use this authenticated endpoint from a Copilot Studio agent tool. Supply X-Auctor-API-Key. Returns ALLOW, DENY or HOLD. Demonstration data only; never executes a payment.",
+        "security": [
+          {
+            "AuctorApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AgentActionRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Auctor deterministic decision",
+            "schema": {
+              "$ref": "#/definitions/AgentActionDecision"
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "503": {
+            "description": "Integration key not configured"
           }
         }
       }
@@ -140,6 +179,14 @@
           "type": "string"
         }
       }
+    }
+  },
+  "securityDefinitions": {
+    "AuctorApiKey": {
+      "type": "apiKey",
+      "name": "X-Auctor-API-Key",
+      "in": "header",
+      "description": "Store as a secret credential in the Copilot Studio custom connector. Never place this key in agent instructions or public web content."
     }
   }
 }
