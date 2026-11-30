@@ -22,6 +22,8 @@ test('extracts capability facts without returning raw targets or input names', (
   assert.equal(facts.actions[0].condition_present, false);
   assert.equal(facts.actions[0].llm_input_count, 2);
   assert.equal(facts.actions[0].user_confirmation_required, false);
+  assert.equal(facts.actions[0].action_type, 'other');
+  assert.equal(facts.actions[0].access, 'unknown');
   assert.equal(JSON.stringify(facts).includes('private-target'), false);
   assert.equal(JSON.stringify(facts).includes('payee'), false);
 });
