@@ -18,7 +18,7 @@ Auctor is an assurance product with a deterministic assessment engine. The curre
 - **Before-and-after comparison:** `POST /api/v1/seal/compare` checks two receipts are unaltered and reports findings resolved, still open and new, with a repeatable comparison digest.
 - **Browser privacy minimisation:** the manual import path extracts de-identified control facts in the browser before submission.
 - **SEAL evidence receipt:** portable JSON with de-identified assessment facts, a SHA-256 integrity hash, a reproducible assessment digest and optional Ed25519 signature.
-- **AAR/ACR import:** extracts capability facts from supplied configuration exports, including Agentforce AAR records and Copilot Studio records from the AAR Copilot Studio reader. It does not prove that an export is authentic or matches a deployed runtime.
+- **AAR/ACR import:** extracts capability facts from supplied configuration exports, including Agentforce AAR records. Copilot Studio solution exports (.zip or folder) are read in the browser by a port of the AAR Copilot Studio reader (`web/cs-reader.js`); a parity test checks it produces the same record as the original on Microsoft's public samples. Nothing from the export is uploaded. It does not prove that an export is authentic or matches a deployed runtime.
 
 ### Authority Foundation v1
 

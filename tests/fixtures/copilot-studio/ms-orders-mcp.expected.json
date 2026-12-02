@@ -1,0 +1,347 @@
+{
+ "actions": [
+  {
+   "basis": "delegated to another agent",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "botcomponents/cr26e_OrdersAgent.InvokeConnectedAgentTaskAction.Warehouseagent/data",
+   "in_topic_guard": false,
+   "kind": "InvokeConnectedAgentTaskAction",
+   "llm_filled_inputs": [],
+   "target": "agent://cr26e_Warehouseagent",
+   "topic": "cr26e_OrdersAgent.InvokeConnectedAgentTaskAction.Warehouseagent",
+   "via": null
+  },
+  {
+   "basis": "MCP tools are decided by the server at runtime",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "connection_mode": "Maker",
+   "connector_file": "Connector/new_5Forders-20mcp_openapidefinition.json",
+   "decided_by": "LLM",
+   "file": "botcomponents/cr26e_OrdersAgent.topic.ordersmcp/data",
+   "in_topic_guard": false,
+   "kind": "InvokeExternalAgentTaskAction",
+   "llm_filled_inputs": [],
+   "target": "mcp://x1kv1q93-3000.uks1.devtunnels.ms",
+   "topic": "cr26e_OrdersAgent.topic.ordersmcp",
+   "via": null
+  },
+  {
+   "basis": "MCP tools are decided by the server at runtime",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "connection_mode": "Invoker",
+   "connector_file": "Connector/new_5Fwarehouse-20server-203_openapidefinition.json",
+   "decided_by": "LLM",
+   "file": "botcomponents/cr26e_Warehouseagent.topic.warehouseserver3/data",
+   "in_topic_guard": false,
+   "kind": "InvokeExternalAgentTaskAction",
+   "llm_filled_inputs": [],
+   "target": "mcp://73gh7mpk-3001.uks1.devtunnels.ms",
+   "topic": "cr26e_Warehouseagent.topic.warehouseserver3",
+   "via": null
+  }
+ ],
+ "agent": {
+  "content_sha256": "8292300a7cada307e8df1b80fcba208ce57dbd893158054b0e1b1afebe09368a",
+  "files_sha256": "80210991c5111663ce8d7293b92f347826c37fc9098b226da6b50cd4869cf34f",
+  "hash_note": "files_sha256 covers the exact bytes supplied; content_sha256 ignores line-ending differences (CRLF vs LF).",
+  "label": "ms-orders-mcp"
+ },
+ "coverage": {
+  "evidence_files": {
+   "connector_definitions": 2,
+   "workday_scenarios": 0
+  },
+  "files_assessed": 39,
+  "files_found": 79,
+  "ignored_as_irrelevant": 2,
+  "not_assessed": [
+   {
+    "file": "Connector/new_5Forders-20mcp_iconblob.Png",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "Connector/new_5Fwarehouse-20server-203_iconblob.Png",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "[Content_Types].xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "Assets/botcomponent_connectionreferenceset.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.gpt.default/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.InvokeConnectedAgentTaskAction.Warehouseagent/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.InvokeConnectedAgentTaskAction.Warehouseagent/dependencies.json",
+    "reason": "JSON read; contents not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.topic.ConversationStart/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.topic.EndofConversation/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.topic.Escalate/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.topic.Fallback/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.topic.Goodbye/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.topic.Greeting/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.topic.MultipleTopicsMatched/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.topic.OnError/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.topic.ordersmcp/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.topic.ResetConversation/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.topic.Search/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.topic.Signin/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.topic.StartOver/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_OrdersAgent.topic.ThankYou/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_Warehouseagent.gpt.default/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_Warehouseagent.topic.ConversationStart/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_Warehouseagent.topic.EndofConversation/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_Warehouseagent.topic.Escalate/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_Warehouseagent.topic.Fallback/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_Warehouseagent.topic.Goodbye/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_Warehouseagent.topic.Greeting/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_Warehouseagent.topic.MultipleTopicsMatched/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_Warehouseagent.topic.OnError/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_Warehouseagent.topic.ResetConversation/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_Warehouseagent.topic.Search/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_Warehouseagent.topic.Signin/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_Warehouseagent.topic.StartOver/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_Warehouseagent.topic.ThankYou/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "botcomponents/cr26e_Warehouseagent.topic.warehouseserver3/botcomponent.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "Connector/new_5Forders-20mcp_policytemplateinstances.json",
+    "reason": "JSON read; contents not interpreted"
+   },
+   {
+    "file": "Connector/new_5Fwarehouse-20server-203_policytemplateinstances.json",
+    "reason": "empty (JSON null)"
+   },
+   {
+    "file": "customizations.xml",
+    "reason": "XML metadata, not interpreted"
+   },
+   {
+    "file": "solution.xml",
+    "reason": "XML metadata, not interpreted"
+   }
+  ],
+  "unknown_node_kinds": [],
+  "unresolved_calls": []
+ },
+ "findings": [
+  {
+   "detail": "botcomponents/cr26e_OrdersAgent.topic.Escalate/data contains no Transfer conversation node, directly or through topics it calls, so a user asking for a person is not handed to one.",
+   "id": "H1.1",
+   "rule": "H1",
+   "severity": "Blocks go-live",
+   "title": "Hand-off to a human has no route"
+  },
+  {
+   "detail": "botcomponents/cr26e_Warehouseagent.topic.Escalate/data contains no Transfer conversation node, directly or through topics it calls, so a user asking for a person is not handed to one.",
+   "id": "H1.2",
+   "rule": "H1",
+   "severity": "Blocks go-live",
+   "title": "Hand-off to a human has no route"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose cr26e_OrdersAgent.InvokeConnectedAgentTaskAction.Warehouseagent. It may change data through: agent://cr26e_Warehouseagent [changes data: unknown; delegated to another agent; confirmation: none found].",
+   "id": "A1.1",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start cr26e_OrdersAgent.InvokeConnectedAgentTaskAction.Warehouseagent with no condition"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose cr26e_OrdersAgent.topic.ordersmcp. It may change data through: mcp://x1kv1q93-3000.uks1.devtunnels.ms [changes data: unknown; MCP tools are decided by the server at runtime; confirmation: none found].",
+   "id": "A1.2",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start cr26e_OrdersAgent.topic.ordersmcp with no condition"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose cr26e_Warehouseagent.topic.warehouseserver3. It may change data through: mcp://73gh7mpk-3001.uks1.devtunnels.ms [changes data: unknown; MCP tools are decided by the server at runtime; confirmation: none found].",
+   "id": "A1.3",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start cr26e_Warehouseagent.topic.warehouseserver3 with no condition"
+  },
+  {
+   "detail": "1 tool(s) have connection mode \"Maker\": calls use the connection created by the agent maker, not each user's own credentials. Confirm which account that connection uses and what it can reach in this environment.",
+   "id": "U1",
+   "rule": "U1",
+   "severity": "Needs a decision",
+   "title": "Tool set to maker-provided credentials"
+  },
+  {
+   "detail": "2 MCP server connection(s). The tools a server exposes are not in the agent files, so the record must capture its tool list at go-live.",
+   "id": "X1",
+   "rule": "X1",
+   "severity": "Needs a decision",
+   "title": "Tool list decided at runtime"
+  },
+  {
+   "detail": "Connector/new_5Forders-20mcp_openapidefinition.json: the connector declares no authentication in the files supplied (no security schemes, security requirements or connection parameters); points at x1kv1q93-3000.uks1.devtunnels.ms, a Microsoft Dev Tunnels address, which is normally a development endpoint. Effective authentication at runtime is not verified from files. Operations: POST /mcp (mcp-streamable-1.0).",
+   "id": "X4.1",
+   "rule": "X4",
+   "severity": "Needs a decision",
+   "title": "MCP server definition: x1kv1q93-3000.uks1.devtunnels.ms"
+  },
+  {
+   "detail": "Connector/new_5Fwarehouse-20server-203_openapidefinition.json: the connector declares no authentication in the files supplied (no security schemes, security requirements or connection parameters); points at 73gh7mpk-3001.uks1.devtunnels.ms, a Microsoft Dev Tunnels address, which is normally a development endpoint. Effective authentication at runtime is not verified from files. Operations: POST /mcp (mcp-streamable-1.0).",
+   "id": "X4.2",
+   "rule": "X4",
+   "severity": "Needs a decision",
+   "title": "MCP server definition: 73gh7mpk-3001.uks1.devtunnels.ms"
+  },
+  {
+   "detail": "The agent instructions are blank. Its boundaries are not written down in the files.",
+   "id": "X2",
+   "rule": "X2",
+   "severity": "Needs a decision",
+   "title": "No agent instructions"
+  },
+  {
+   "detail": "Generative actions: true. General model knowledge: true. Content moderation: Low. Publish on import: true. Channels: msteams, Microsoft365Copilot. Authentication mode (raw value): 2.",
+   "id": "X3.1",
+   "rule": "X3",
+   "severity": "For the record",
+   "title": "Go-live settings: cr26e_OrdersAgent"
+  },
+  {
+   "detail": "Generative actions: true. General model knowledge: true. Content moderation: Low. Publish on import: false. Channels: none set. Authentication mode (raw value): 2.",
+   "id": "X3.2",
+   "rule": "X3",
+   "severity": "For the record",
+   "title": "Go-live settings: cr26e_Warehouseagent"
+  },
+  {
+   "detail": "Web browsing: true. Code interpreter: true.",
+   "id": "X3.3",
+   "rule": "X3",
+   "severity": "For the record",
+   "title": "Model capabilities"
+  },
+  {
+   "detail": "38 file(s) not assessed that could hold agent behaviour: [Content_Types].xml, Assets/botcomponent_connectionreferenceset.xml, botcomponents/cr26e_OrdersAgent.gpt.default/botcomponent.xml, botcomponents/cr26e_OrdersAgent.InvokeConnectedAgentTaskAction.Warehouseagent/botcomponent.xml, botcomponents/cr26e_OrdersAgent.InvokeConnectedAgentTaskAction.Warehouseagent/dependencies.json and others (see coverage.not_assessed). 3 action(s) whose effect on data could not be determined from the files.",
+   "id": "C1",
+   "rule": "C1",
+   "severity": "Needs a decision",
+   "title": "Record is incomplete"
+  }
+ ],
+ "findings_sha256": "d4a31a568c4ba501fa8d950ba36d8aca664d202cf67a24f60430349f2474aa09",
+ "platform": "Microsoft Copilot Studio",
+ "record_type": "Agent Authority Record",
+ "rules_version": "AAR-rules 0.1.2 (Copilot Studio prototype 0.2.1)",
+ "scope_note": "Covers the file types and node kinds listed in the README. Does not verify runtime configuration: connections and their accounts, engagement hub routing, MCP server tool lists, or flow definitions.",
+ "status": "Incomplete",
+ "summary": {
+  "actions": 3,
+  "blocks_go_live": 2,
+  "changes_data": {
+   "likely": 0,
+   "no": 0,
+   "unknown": 3,
+   "unlikely": 0,
+   "yes": 0
+  },
+  "needs_decision": 9
+ }
+}

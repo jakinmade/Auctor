@@ -28,7 +28,7 @@ jobs:
       - name: Validate example JSON
         run: python -m json.tool examples/agent-snapshot.example.json > /dev/null
       - name: Run ACR adapter tests
-        run: node --test tests/test_acr_import.mjs
+        run: node --test tests/test_acr_import.mjs tests/test_cs_reader_parity.mjs
       - name: Run test suite
         run: python -m unittest discover -s tests -v
 

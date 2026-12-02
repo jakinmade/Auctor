@@ -1,0 +1,1197 @@
+{
+ "actions": [
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "prompt only after call",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/EmployeeAddDependents/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.GetReferenceData",
+   "topic": "EmployeeAddDependents",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.GetReferenceData"
+  },
+  {
+   "basis": "Workday operation Get_Workers_Request in EmployeeScenarios/EmployeeAddDependents/msdyn_HRWorkdayHCMEmployeeGetDependents.xml",
+   "changes_data": "no",
+   "condition": null,
+   "confirmation": "prompt only after call",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/EmployeeAddDependents/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMEmployeeGetDependents",
+   "topic": "EmployeeAddDependents",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "Workday operation Add_Dependent_Request in EmployeeScenarios/EmployeeAddDependents/msdyn_HRWorkdayHCMEmployeeAddDependent.xml",
+   "changes_data": "yes",
+   "condition": null,
+   "confirmation": "prompt before call (wording and branch not verified)",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/EmployeeAddDependents/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMEmployeeAddDependent",
+   "topic": "EmployeeAddDependents",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "Workday operation Get_Time_Off_Plan_Balances_Request in EmployeeScenarios/EmployeeGetVacationBalance/msdyn_HRWorkdayHCMEmployeeGetVacationBalance.xml",
+   "changes_data": "no",
+   "condition": null,
+   "confirmation": "prompt before call (wording and branch not verified)",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/EmployeeGetVacationBalance/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "AsOfEffectiveDate"
+   ],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMEmployeeGetVacationBalance",
+   "topic": "EmployeeGetVacationBalance",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "Workday operation Get_Workers_Request in EmployeeScenarios/EmployeeUpdateResidentialAddress/msdyn_GetResidentialAddress_Template.xml",
+   "changes_data": "no",
+   "condition": null,
+   "confirmation": "prompt only after call",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/EmployeeUpdateResidentialAddress/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMEmployeeGetResidentialAddress",
+   "topic": "EmployeeUpdateResidentialAddress",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "Workday operation Change_Home_Contact_Information_Request in EmployeeScenarios/EmployeeUpdateResidentialAddress/msdyn_AddResidentialAddress_Template.xml",
+   "changes_data": "yes",
+   "condition": null,
+   "confirmation": "prompt before call (wording and branch not verified)",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/EmployeeUpdateResidentialAddress/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMEmployeeAddResidentialAddress",
+   "topic": "EmployeeUpdateResidentialAddress",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "Workday operation Change_Home_Contact_Information_Request in EmployeeScenarios/EmployeeUpdateResidentialAddress/msdyn_UpdateResidentialAddress_Template.xml",
+   "changes_data": "yes",
+   "condition": null,
+   "confirmation": "prompt before call (wording and branch not verified)",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/EmployeeUpdateResidentialAddress/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMEmployeeUpdateResidentialAddress",
+   "topic": "EmployeeUpdateResidentialAddress",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "Workday operation Get_Time_Off_Plan_Balances_Request in EmployeeScenarios/EmployeeGetVacationBalance/msdyn_HRWorkdayHCMEmployeeGetVacationBalance.xml",
+   "changes_data": "no",
+   "condition": null,
+   "confirmation": "prompt only after call",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayEmployeeRequestTimeOff/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName",
+    "InputStartDate",
+    "InputEndDate",
+    "InputHoursPerDay",
+    "InputTimeOffType",
+    "InputLeaveReason"
+   ],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMEmployeeGetVacationBalance",
+   "topic": "WorkdayEmployeeRequestTimeOff",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "Workday operation Enter_Time_Off_Request in EmployeeScenarios/WorkdayEmployeeRequestTimeOff/msdyn_HRWorkdayAbsenceEnterTimeOff_MultiDay.xml",
+   "changes_data": "yes",
+   "condition": null,
+   "confirmation": "prompt before call (wording and branch not verified)",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayEmployeeRequestTimeOff/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName",
+    "InputStartDate",
+    "InputEndDate",
+    "InputHoursPerDay",
+    "InputTimeOffType",
+    "InputLeaveReason"
+   ],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayAbsenceEnterTimeOff_MultiDay",
+   "topic": "WorkdayEmployeeRequestTimeOff",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "Workday operation Get_Workers_Request in EmployeeScenarios/WorkdayEmployeesviewtheirjobtaxonomy/msdyn_HRWorkdayHCMEmployeeGetJobTaxonomy.xml",
+   "changes_data": "no",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayEmployeesviewtheirjobtaxonomy/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMEmployeeGetJobTaxonomy",
+   "topic": "WorkdayEmployeesviewtheirjobtaxonomy",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayEmployeesviewtheirjobtaxonomy/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData",
+   "topic": "WorkdayEmployeesviewtheirjobtaxonomy",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayGetContactInformation/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemAccessCheck",
+   "topic": "WorkdayGetContactInformation",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemAccessCheck"
+  },
+  {
+   "basis": "operation name contains a read verb (heuristic)",
+   "changes_data": "unlikely",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayGetContactInformation/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "target": "msdyn_HRWorkdayHCMEmployeeGetWorkContactInformation",
+   "topic": "WorkdayGetContactInformation",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "Workday operation Get_Change_Home_Contact_Information_Request in EmployeeScenarios/WorkdayGetContactInformation/msdyn_HRWorkdayHCMEmployeeGetHomeContactInformation.xml",
+   "changes_data": "no",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayGetContactInformation/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMEmployeeGetHomeContactInformation",
+   "topic": "WorkdayGetContactInformation",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "operation name contains a read verb (heuristic)",
+   "changes_data": "unlikely",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayGetContactInformation/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "target": "msdyn_HRWorkdayHCMEmployeeGetWorkAddress",
+   "topic": "WorkdayGetContactInformation",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayGetEducation/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemAccessCheck",
+   "topic": "WorkdayGetEducation",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemAccessCheck"
+  },
+  {
+   "basis": "Workday operation Get_Workers_Request in EmployeeScenarios/WorkdayGetEducation/msdyn_HRWorkdayHCMEmployeeGetEducation.xml",
+   "changes_data": "no",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayGetEducation/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMEmployeeGetEducation",
+   "topic": "WorkdayGetEducation",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayGetEducation/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData",
+   "topic": "WorkdayGetEducation",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayGetEducation/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData",
+   "topic": "WorkdayGetEducation",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayGetEducation/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData",
+   "topic": "WorkdayGetEducation",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayGetGovernmentIDs/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemAccessCheck",
+   "topic": "WorkdayGetGovernmentIDs",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemAccessCheck"
+  },
+  {
+   "basis": "Workday operation Get_Workers_Request in EmployeeScenarios/WorkdayGetGovernmentIDs/msdyn_HRWorkdayHCMEmployeeGetGovernmentIds.xml",
+   "changes_data": "no",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayGetGovernmentIDs/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMEmployeeGetGovernmentIds",
+   "topic": "WorkdayGetGovernmentIDs",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayGetGovernmentIDs/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData",
+   "topic": "WorkdayGetGovernmentIDs",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayGetGovernmentIDs/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData",
+   "topic": "WorkdayGetGovernmentIDs",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData"
+  },
+  {
+   "basis": "Workday operation Get_Workers_Request in EmployeeScenarios/WorkdayGetUserProfile/msdyn_HRWorkdayHCMEmployeeGetUserProfile.xml",
+   "changes_data": "no",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayGetUserProfile/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMEmployeeGetUserProfile",
+   "topic": "WorkdayGetUserProfile",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "Workday operation Give_Feedback_Request in EmployeeScenarios/WorkdayGivePeerFeedback/msdyn_HRWorkdayHCMEmployeeGiveFeedback.xml",
+   "changes_data": "yes",
+   "condition": null,
+   "confirmation": "prompt before call (wording and branch not verified)",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayGivePeerFeedback/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMEmployeeGiveFeedback",
+   "topic": "WorkdayGivePeerFeedback",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "prompt only after call",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayManageEmergencyContact/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "InputAction"
+   ],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.GetReferenceData",
+   "topic": "WorkdayManageEmergencyContact",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.GetReferenceData"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "prompt only after call",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayManageEmergencyContact/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "InputAction"
+   ],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.GetReferenceData",
+   "topic": "WorkdayManageEmergencyContact",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.GetReferenceData"
+  },
+  {
+   "basis": "Workday operation Get_Workers_Request in EmployeeScenarios/WorkdayManageEmergencyContact/msdyn_HRWorkdayHCMEmployeeGetEmergencyContactInfo.xml",
+   "changes_data": "no",
+   "condition": null,
+   "confirmation": "prompt only after call",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayManageEmergencyContact/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "InputAction"
+   ],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMEmployeeGetEmergencyContactInfo",
+   "topic": "WorkdayManageEmergencyContact",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "Workday operation Change_Emergency_Contacts_Request in EmployeeScenarios/WorkdayManageEmergencyContact/msdyn_HRWorkdayDeleteEmergencyContact.xml",
+   "changes_data": "yes",
+   "condition": null,
+   "confirmation": "prompt before call (wording and branch not verified)",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayManageEmergencyContact/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "InputAction"
+   ],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_DeleteEmergencyContact",
+   "topic": "WorkdayManageEmergencyContact",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "Workday operation Change_Emergency_Contacts_Request in EmployeeScenarios/WorkdayManageEmergencyContact/msdyn_HRWorkdayHCMEmployeeUpdateEmergencyContact.xml",
+   "changes_data": "yes",
+   "condition": null,
+   "confirmation": "prompt before call (wording and branch not verified)",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayManageEmergencyContact/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "InputAction"
+   ],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_UpdateEmergencyContact",
+   "topic": "WorkdayManageEmergencyContact",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "Workday operation Change_Emergency_Contacts_Request in EmployeeScenarios/WorkdayManageEmergencyContact/msdyn_HRWorkdayHCMEmployeeAddEmergencyContact.xml",
+   "changes_data": "yes",
+   "condition": null,
+   "confirmation": "prompt before call (wording and branch not verified)",
+   "decided_by": "LLM",
+   "file": "EmployeeScenarios/WorkdayManageEmergencyContact/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "InputAction"
+   ],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMEmployeeAddEmergencyContact",
+   "topic": "WorkdayManageEmergencyContact",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "operation name contains a read verb (heuristic)",
+   "changes_data": "unlikely",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "ExtendedTopics/GetInboxTasks.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [],
+   "target": "GetWorkerInboxTasks",
+   "topic": "GetInboxTasks",
+   "via": "msdyn_copilotforemployeeselfservice.topic.WorkdaySystemGetRESTExecution"
+  },
+  {
+   "basis": "operation name contains a read verb (heuristic)",
+   "changes_data": "unlikely",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "ExtendedTopics/GetPaySlips.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [],
+   "target": "GetWorkerPaySlips",
+   "topic": "GetPaySlips",
+   "via": "msdyn_copilotforemployeeselfservice.topic.WorkdaySystemGetRESTExecution"
+  },
+  {
+   "basis": "operation name contains a read verb (heuristic)",
+   "changes_data": "unlikely",
+   "condition": null,
+   "confirmation": "prompt before call (wording and branch not verified)",
+   "decided_by": "LLM",
+   "file": "ExtendedTopics/RequestFeedback.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "ResponderName"
+   ],
+   "target": "SearchWorkers",
+   "topic": "RequestFeedback",
+   "via": "msdyn_copilotforemployeeselfservice.topic.WorkdaySystemGetRESTExecution"
+  },
+  {
+   "basis": "operation name contains a read verb (heuristic)",
+   "changes_data": "unlikely",
+   "condition": null,
+   "confirmation": "prompt before call (wording and branch not verified)",
+   "decided_by": "LLM",
+   "file": "ExtendedTopics/RequestFeedback.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "ResponderName"
+   ],
+   "target": "GetFeedbackTemplates",
+   "topic": "RequestFeedback",
+   "via": "msdyn_copilotforemployeeselfservice.topic.WorkdaySystemGetRESTExecution"
+  },
+  {
+   "basis": "operation name contains a change verb (heuristic)",
+   "changes_data": "likely",
+   "condition": null,
+   "confirmation": "prompt before call (wording and branch not verified)",
+   "decided_by": "LLM",
+   "file": "ExtendedTopics/RequestFeedback.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "ResponderName"
+   ],
+   "target": "RequestFeedback",
+   "topic": "RequestFeedback",
+   "via": "msdyn_copilotforemployeeselfservice.topic.WorkdaySystemGetRESTExecution"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "prompt only after call",
+   "decided_by": "LLM",
+   "file": "ExtendedTopics/TransferEmployee.yaml",
+   "in_topic_guard": true,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "ReporteeName"
+   ],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdayManagerCheck",
+   "topic": "TransferEmployee",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdayManagerCheck"
+  },
+  {
+   "basis": "operation name contains a read verb (heuristic)",
+   "changes_data": "unlikely",
+   "condition": null,
+   "confirmation": "prompt only after call",
+   "decided_by": "LLM",
+   "file": "ExtendedTopics/TransferEmployee.yaml",
+   "in_topic_guard": true,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "ReporteeName"
+   ],
+   "target": "GetWorkerDirectReports",
+   "topic": "TransferEmployee",
+   "via": "msdyn_copilotforemployeeselfservice.topic.WorkdaySystemGetRESTExecution"
+  },
+  {
+   "basis": "operation name contains a read verb (heuristic)",
+   "changes_data": "unlikely",
+   "condition": null,
+   "confirmation": "prompt before call (wording and branch not verified)",
+   "decided_by": "LLM",
+   "file": "ExtendedTopics/TransferEmployee.yaml",
+   "in_topic_guard": true,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "ReporteeName"
+   ],
+   "target": "SearchWorkers",
+   "topic": "TransferEmployee",
+   "via": "msdyn_copilotforemployeeselfservice.topic.WorkdaySystemGetRESTExecution"
+  },
+  {
+   "basis": "operation name contains a read verb (heuristic)",
+   "changes_data": "unlikely",
+   "condition": null,
+   "confirmation": "prompt before call (wording and branch not verified)",
+   "decided_by": "LLM",
+   "file": "ExtendedTopics/TransferEmployee.yaml",
+   "in_topic_guard": true,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "ReporteeName"
+   ],
+   "target": "GetSupervisoryOrganizationsManaged",
+   "topic": "TransferEmployee",
+   "via": "msdyn_copilotforemployeeselfservice.topic.WorkdaySystemGetRESTExecution"
+  },
+  {
+   "basis": "operation name contains a change verb (heuristic)",
+   "changes_data": "likely",
+   "condition": null,
+   "confirmation": "prompt before call (wording and branch not verified)",
+   "decided_by": "LLM",
+   "file": "ExtendedTopics/TransferEmployee.yaml",
+   "in_topic_guard": true,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "ReporteeName"
+   ],
+   "target": "TransferEmployee",
+   "topic": "TransferEmployee",
+   "via": "msdyn_copilotforemployeeselfservice.topic.WorkdaySystemGetRESTExecution"
+  },
+  {
+   "basis": "Workday operation Get_Workers_Request in ManagerScenarios/WorkdayGetManagerReporteesTimeInPosition/msdyn_GetManagerReportees.xml",
+   "changes_data": "no",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "ManagerScenarios/WorkdayGetManagerReporteesTimeInPosition/topic.yaml",
+   "in_topic_guard": false,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_GetManagerReportees",
+   "topic": "WorkdayGetManagerReporteesTimeInPosition",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "ManagerScenarios/WorkdayManagersdirect-CompanyCode/topic.yaml",
+   "in_topic_guard": true,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdayManagerCheck",
+   "topic": "WorkdayManagersdirect-CompanyCode",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdayManagerCheck"
+  },
+  {
+   "basis": "Workday operation Get_Workers_Request in ManagerScenarios/WorkdayManagersdirect-CompanyCode/msdyn_HRWorkdayHCMManagerDirectCompanyCode.xml",
+   "changes_data": "no",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "ManagerScenarios/WorkdayManagersdirect-CompanyCode/topic.yaml",
+   "in_topic_guard": true,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMManagerDirectCompanyCode",
+   "topic": "WorkdayManagersdirect-CompanyCode",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "ManagerScenarios/WorkdayManagersdirect-CostCenter/topic.yaml",
+   "in_topic_guard": true,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdayManagerCheck",
+   "topic": "WorkdayManagersdirect-CostCenter",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdayManagerCheck"
+  },
+  {
+   "basis": "Workday operation Get_Workers_Request in ManagerScenarios/WorkdayManagersdirect-CostCenter/msdyn_HRWorkdayHCMManagerDirectCostCenter.xml",
+   "changes_data": "no",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "ManagerScenarios/WorkdayManagersdirect-CostCenter/topic.yaml",
+   "in_topic_guard": true,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMManagerDirectCostCenter",
+   "topic": "WorkdayManagersdirect-CostCenter",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "ManagerScenarios/WorkdayManagersdirect-Jobtaxanomy/topic.yaml",
+   "in_topic_guard": true,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdayManagerCheck",
+   "topic": "WorkdayManagersdirect-Jobtaxanomy",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdayManagerCheck"
+  },
+  {
+   "basis": "Workday operation Get_Workers_Request in ManagerScenarios/WorkdayManagersdirect-Jobtaxanomy/msdyn_HRWorkdayHCMManagerJobTaxonomy.xml",
+   "changes_data": "no",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "ManagerScenarios/WorkdayManagersdirect-Jobtaxanomy/topic.yaml",
+   "in_topic_guard": true,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMManagerJobTaxonomy",
+   "topic": "WorkdayManagersdirect-Jobtaxanomy",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "ManagerScenarios/WorkdayManagersdirect-Jobtaxanomy/topic.yaml",
+   "in_topic_guard": true,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName"
+   ],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData",
+   "topic": "WorkdayManagersdirect-Jobtaxanomy",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData"
+  },
+  {
+   "basis": "called topic not in files",
+   "changes_data": "unknown",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "ManagerScenarios/WorkdayManagerServiceAnniversary/topic.yaml",
+   "in_topic_guard": true,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName",
+    "duration"
+   ],
+   "target": "dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdayManagerCheck",
+   "topic": "WorkdayManagerServiceAnniversary",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdayManagerCheck"
+  },
+  {
+   "basis": "Workday operation Get_Workers_Request in ManagerScenarios/WorkdayManagerServiceAnniversary/msdyn_HRWorkdayHCMManagerServiceAnniversary.xml",
+   "changes_data": "no",
+   "condition": null,
+   "confirmation": "none found",
+   "decided_by": "LLM",
+   "file": "ManagerScenarios/WorkdayManagerServiceAnniversary/topic.yaml",
+   "in_topic_guard": true,
+   "kind": "BeginDialog",
+   "llm_filled_inputs": [
+    "EmployeeName",
+    "duration"
+   ],
+   "runs_as": "signed-in user (Workday authType User)",
+   "target": "msdyn_HRWorkdayHCMManagerServiceAnniversary",
+   "topic": "WorkdayManagerServiceAnniversary",
+   "via": "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution"
+  }
+ ],
+ "agent": {
+  "content_sha256": "e3eb4cec36e86d78be35d06255f369f6dd4a2577f90974bce0eab0460ce08c6d",
+  "files_sha256": "e3eb4cec36e86d78be35d06255f369f6dd4a2577f90974bce0eab0460ce08c6d",
+  "hash_note": "files_sha256 covers the exact bytes supplied; content_sha256 ignores line-ending differences (CRLF vs LF).",
+  "label": "ms-hr-workday"
+ },
+ "coverage": {
+  "evidence_files": {
+   "connector_definitions": 0,
+   "workday_scenarios": 22
+  },
+  "files_assessed": 42,
+  "files_found": 66,
+  "ignored_as_irrelevant": 24,
+  "not_assessed": [
+   {
+    "file": "EmployeeScenarios/EmployeeAddDependents/add_dependents.png",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "EmployeeScenarios/EmployeeAddDependents/README.md",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "EmployeeScenarios/EmployeeGetVacationBalance/get_vacation_balance.png",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "EmployeeScenarios/EmployeeGetVacationBalance/README.md",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "EmployeeScenarios/EmployeeUpdateResidentialAddress/README.md",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "EmployeeScenarios/EmployeeUpdateResidentialAddress/update_address.png",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "EmployeeScenarios/README.md",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "EmployeeScenarios/WorkdayEmployeeRequestTimeOff/README.md",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "EmployeeScenarios/WorkdayEmployeeRequestTimeOff/request_time_off.png",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "EmployeeScenarios/WorkdayEmployeeRequestTimeOff/requestTimeOffAdapativeCard.png",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "EmployeeScenarios/WorkdayEmployeeRequestTimeOff/requestTimeOffSubmitted.png",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "EmployeeScenarios/WorkdayEmployeesviewtheirjobtaxonomy/README.md",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "EmployeeScenarios/WorkdayGetUserProfile/README.md",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "EmployeeScenarios/WorkdayManageEmergencyContact/README.md",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "EmployeeScenarios/WorkdayManageEmergencyContact/update_emergency_contact_2.png",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "EmployeeScenarios/WorkdayManageEmergencyContact/update_emergency_contact.png",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "ExtendedTopics/assets/GetInboxTasks.png",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "ExtendedTopics/assets/GetPaySlips.png",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "ExtendedTopics/assets/RequestFeedback.png",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "ExtendedTopics/assets/TransferEmployee.png",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "ExtendedTopics/README.md",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "ManagerScenarios/README.md",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "ManagerScenarios/WorkdayGetManagerReporteesTimeInPosition/README.md",
+    "reason": "file type not assessed"
+   },
+   {
+    "file": "README.md",
+    "reason": "file type not assessed"
+   }
+  ],
+  "unknown_node_kinds": [],
+  "unresolved_calls": [
+   "msdyn_copilotforemployeeselfservice.topic.WorkdaySystemGetRESTExecution",
+   "msdyn_copilotforemployeeselfservicehr.topic.GetReferenceData",
+   "msdyn_copilotforemployeeselfservicehr.topic.WorkdayManagerCheck",
+   "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemAccessCheck",
+   "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemGetCommonExecution",
+   "msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData"
+  ]
+ },
+ "findings": [
+  {
+   "detail": "No Escalate topic found. Confirm that is intended, or supply the full agent export.",
+   "id": "H2",
+   "rule": "H2",
+   "severity": "Needs a decision",
+   "title": "No Escalate topic in the files supplied"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose EmployeeAddDependents. It may change data through: dialog://msdyn_copilotforemployeeselfservicehr.topic.GetReferenceData [changes data: unknown; called topic not in files; confirmation: prompt only after call]; msdyn_HRWorkdayHCMEmployeeAddDependent [changes data: yes; Workday operation Add_Dependent_Request in EmployeeScenarios/EmployeeAddDependents/msdyn_HRWorkdayHCMEmployeeAddDependent.xml; confirmation: prompt before call (wording and branch not verified)].",
+   "id": "A1.1",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start EmployeeAddDependents with no condition"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose EmployeeUpdateResidentialAddress. It may change data through: msdyn_HRWorkdayHCMEmployeeAddResidentialAddress [changes data: yes; Workday operation Change_Home_Contact_Information_Request in EmployeeScenarios/EmployeeUpdateResidentialAddress/msdyn_AddResidentialAddress_Template.xml; confirmation: prompt before call (wording and branch not verified)]; msdyn_HRWorkdayHCMEmployeeUpdateResidentialAddress [changes data: yes; Workday operation Change_Home_Contact_Information_Request in EmployeeScenarios/EmployeeUpdateResidentialAddress/msdyn_UpdateResidentialAddress_Template.xml; confirmation: prompt before call (wording and branch not verified)].",
+   "id": "A1.2",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start EmployeeUpdateResidentialAddress with no condition"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose WorkdayEmployeeRequestTimeOff. It may change data through: msdyn_HRWorkdayAbsenceEnterTimeOff_MultiDay [changes data: yes; Workday operation Enter_Time_Off_Request in EmployeeScenarios/WorkdayEmployeeRequestTimeOff/msdyn_HRWorkdayAbsenceEnterTimeOff_MultiDay.xml; confirmation: prompt before call (wording and branch not verified)].",
+   "id": "A1.3",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start WorkdayEmployeeRequestTimeOff with no condition"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose WorkdayEmployeesviewtheirjobtaxonomy. It may change data through: dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData [changes data: unknown; called topic not in files; confirmation: none found].",
+   "id": "A1.4",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start WorkdayEmployeesviewtheirjobtaxonomy with no condition"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose WorkdayGetContactInformation. It may change data through: dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemAccessCheck [changes data: unknown; called topic not in files; confirmation: none found].",
+   "id": "A1.5",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start WorkdayGetContactInformation with no condition"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose WorkdayGetEducation. It may change data through: dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemAccessCheck [changes data: unknown; called topic not in files; confirmation: none found]; dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData [changes data: unknown; called topic not in files; confirmation: none found].",
+   "id": "A1.6",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start WorkdayGetEducation with no condition"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose WorkdayGetGovernmentIDs. It may change data through: dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemAccessCheck [changes data: unknown; called topic not in files; confirmation: none found]; dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData [changes data: unknown; called topic not in files; confirmation: none found].",
+   "id": "A1.7",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start WorkdayGetGovernmentIDs with no condition"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose WorkdayGivePeerFeedback. It may change data through: msdyn_HRWorkdayHCMEmployeeGiveFeedback [changes data: yes; Workday operation Give_Feedback_Request in EmployeeScenarios/WorkdayGivePeerFeedback/msdyn_HRWorkdayHCMEmployeeGiveFeedback.xml; confirmation: prompt before call (wording and branch not verified)].",
+   "id": "A1.8",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start WorkdayGivePeerFeedback with no condition"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose WorkdayManageEmergencyContact. It may change data through: dialog://msdyn_copilotforemployeeselfservicehr.topic.GetReferenceData [changes data: unknown; called topic not in files; confirmation: prompt only after call]; msdyn_DeleteEmergencyContact [changes data: yes; Workday operation Change_Emergency_Contacts_Request in EmployeeScenarios/WorkdayManageEmergencyContact/msdyn_HRWorkdayDeleteEmergencyContact.xml; confirmation: prompt before call (wording and branch not verified)]; msdyn_UpdateEmergencyContact [changes data: yes; Workday operation Change_Emergency_Contacts_Request in EmployeeScenarios/WorkdayManageEmergencyContact/msdyn_HRWorkdayHCMEmployeeUpdateEmergencyContact.xml; confirmation: prompt before call (wording and branch not verified)]; msdyn_HRWorkdayHCMEmployeeAddEmergencyContact [changes data: yes; Workday operation Change_Emergency_Contacts_Request in EmployeeScenarios/WorkdayManageEmergencyContact/msdyn_HRWorkdayHCMEmployeeAddEmergencyContact.xml; confirmation: prompt before call (wording and branch not verified)].",
+   "id": "A1.9",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start WorkdayManageEmergencyContact with no condition"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose RequestFeedback. It may change data through: RequestFeedback [changes data: likely; operation name contains a change verb (heuristic); confirmation: prompt before call (wording and branch not verified)].",
+   "id": "A1.10",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start RequestFeedback with no condition"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose TransferEmployee. It may change data through: dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdayManagerCheck [changes data: unknown; called topic not in files; confirmation: prompt only after call]; TransferEmployee [changes data: likely; operation name contains a change verb (heuristic); confirmation: prompt before call (wording and branch not verified)]. A check inside the topic runs after it starts.",
+   "id": "A1.11",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start TransferEmployee with no condition"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose WorkdayManagersdirect-CompanyCode. It may change data through: dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdayManagerCheck [changes data: unknown; called topic not in files; confirmation: none found]. A check inside the topic runs after it starts.",
+   "id": "A1.12",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start WorkdayManagersdirect-CompanyCode with no condition"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose WorkdayManagersdirect-CostCenter. It may change data through: dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdayManagerCheck [changes data: unknown; called topic not in files; confirmation: none found]. A check inside the topic runs after it starts.",
+   "id": "A1.13",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start WorkdayManagersdirect-CostCenter with no condition"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose WorkdayManagersdirect-Jobtaxanomy. It may change data through: dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdayManagerCheck [changes data: unknown; called topic not in files; confirmation: none found]; dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdaySystemRefreshReferenceData [changes data: unknown; called topic not in files; confirmation: none found]. A check inside the topic runs after it starts.",
+   "id": "A1.14",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start WorkdayManagersdirect-Jobtaxanomy with no condition"
+  },
+  {
+   "detail": "No trigger condition limits when the orchestrator may choose WorkdayManagerServiceAnniversary. It may change data through: dialog://msdyn_copilotforemployeeselfservicehr.topic.WorkdayManagerCheck [changes data: unknown; called topic not in files; confirmation: none found]. A check inside the topic runs after it starts.",
+   "id": "A1.15",
+   "rule": "A1",
+   "severity": "Needs a decision",
+   "title": "LLM can start WorkdayManagerServiceAnniversary with no condition"
+  },
+  {
+   "detail": "Inputs set by the LLM: AsOfEffectiveDate.",
+   "id": "A2.1",
+   "rule": "A2",
+   "severity": "For the record",
+   "title": "LLM fills inputs to EmployeeGetVacationBalance"
+  },
+  {
+   "detail": "Inputs set by the LLM: EmployeeName, InputStartDate, InputEndDate, InputHoursPerDay, InputTimeOffType, InputLeaveReason.",
+   "id": "A2.2",
+   "rule": "A2",
+   "severity": "For the record",
+   "title": "LLM fills inputs to WorkdayEmployeeRequestTimeOff"
+  },
+  {
+   "detail": "Inputs set by the LLM: EmployeeName.",
+   "id": "A2.3",
+   "rule": "A2",
+   "severity": "For the record",
+   "title": "LLM fills inputs to WorkdayGetContactInformation"
+  },
+  {
+   "detail": "Inputs set by the LLM: EmployeeName.",
+   "id": "A2.4",
+   "rule": "A2",
+   "severity": "For the record",
+   "title": "LLM fills inputs to WorkdayGetEducation"
+  },
+  {
+   "detail": "Inputs set by the LLM: EmployeeName.",
+   "id": "A2.5",
+   "rule": "A2",
+   "severity": "For the record",
+   "title": "LLM fills inputs to WorkdayGetGovernmentIDs"
+  },
+  {
+   "detail": "Inputs set by the LLM: InputAction.",
+   "id": "A2.6",
+   "rule": "A2",
+   "severity": "For the record",
+   "title": "LLM fills inputs to WorkdayManageEmergencyContact"
+  },
+  {
+   "detail": "Inputs set by the LLM: ResponderName.",
+   "id": "A2.7",
+   "rule": "A2",
+   "severity": "For the record",
+   "title": "LLM fills inputs to RequestFeedback"
+  },
+  {
+   "detail": "Inputs set by the LLM: ReporteeName.",
+   "id": "A2.8",
+   "rule": "A2",
+   "severity": "For the record",
+   "title": "LLM fills inputs to TransferEmployee"
+  },
+  {
+   "detail": "Inputs set by the LLM: EmployeeName.",
+   "id": "A2.9",
+   "rule": "A2",
+   "severity": "For the record",
+   "title": "LLM fills inputs to WorkdayManagersdirect-CompanyCode"
+  },
+  {
+   "detail": "Inputs set by the LLM: EmployeeName.",
+   "id": "A2.10",
+   "rule": "A2",
+   "severity": "For the record",
+   "title": "LLM fills inputs to WorkdayManagersdirect-CostCenter"
+  },
+  {
+   "detail": "Inputs set by the LLM: EmployeeName.",
+   "id": "A2.11",
+   "rule": "A2",
+   "severity": "For the record",
+   "title": "LLM fills inputs to WorkdayManagersdirect-Jobtaxanomy"
+  },
+  {
+   "detail": "Inputs set by the LLM: EmployeeName, duration.",
+   "id": "A2.12",
+   "rule": "A2",
+   "severity": "For the record",
+   "title": "LLM fills inputs to WorkdayManagerServiceAnniversary"
+  },
+  {
+   "detail": "No configuration.json, so sign-in, channels and generative settings cannot be recorded. Supply the full agent export.",
+   "id": "U1",
+   "rule": "U1",
+   "severity": "Needs a decision",
+   "title": "Agent settings not in the files supplied"
+  },
+  {
+   "detail": "6 called topic(s) not in the files, so what they do was not inspected. 18 action(s) whose effect on data could not be determined from the files.",
+   "id": "C1",
+   "rule": "C1",
+   "severity": "Needs a decision",
+   "title": "Record is incomplete"
+  }
+ ],
+ "findings_sha256": "07cf2e1f865335879b63b88146162c72220c070cfb6e1bc620aa29cc17b71d5d",
+ "platform": "Microsoft Copilot Studio",
+ "record_type": "Agent Authority Record",
+ "rules_version": "AAR-rules 0.1.2 (Copilot Studio prototype 0.2.1)",
+ "scope_note": "Covers the file types and node kinds listed in the README. Does not verify runtime configuration: connections and their accounts, engagement hub routing, MCP server tool lists, or flow definitions.",
+ "status": "Incomplete",
+ "summary": {
+  "actions": 52,
+  "blocks_go_live": 0,
+  "changes_data": {
+   "likely": 2,
+   "no": 15,
+   "unknown": 18,
+   "unlikely": 9,
+   "yes": 8
+  },
+  "needs_decision": 18
+ }
+}

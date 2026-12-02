@@ -1,0 +1,3 @@
+Fixtures copied unchanged from github.com/microsoft/CopilotStudioSamples @ a76d63c6d5b334ffcb2801c4e697a6fc588c4a9e (MIT, see LICENSE-microsoft-samples.txt).
+ms-hr-workday   <- EmployeeSelfServiceAgent/Workday
+ms-orders-mcp   <- extensibility/mcp/order-management-enhanced-tc/agents/sourcecode/OrderManagementMCPDemo

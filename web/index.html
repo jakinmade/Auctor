@@ -315,11 +315,13 @@
         <div class="small-note" id="assessment-stage-help">Pre-deployment reviews assess the proposed configuration. They do not claim to verify a running agent.</div>
       </div>
       <div class="choice-block">
-        <label for="snapshot-file">Agent configuration or AAR record JSON</label>
+        <label for="snapshot-file">Your agent export</label>
         <div class="file-drop" id="file-drop">
-          <div class="upload-symbol">↑</div><div><strong>Choose a configuration export or AAR record</strong><small>JSON only · up to 2 MB · generic snapshots, AAR records for Agentforce, or Copilot Studio records</small></div>
-          <input id="snapshot-file" type="file" accept=".json,application/json" aria-label="Choose agent configuration JSON">
+          <div class="upload-symbol">↑</div><div><strong>Drop your agent export here</strong><small>Copilot Studio export (.zip) · AAR record for Agentforce · or a generic JSON snapshot</small></div>
+          <input id="snapshot-file" type="file" accept=".json,application/json,.zip,application/zip" aria-label="Choose agent export, zip or JSON">
         </div>
+        <div class="folder-pick"><label for="snapshot-folder">Copilot Studio export already unzipped? <span>Choose the folder</span></label>
+          <input id="snapshot-folder" type="file" webkitdirectory directory multiple aria-label="Choose an unzipped Copilot Studio export folder"></div>
         <div class="file-selected" id="file-selected" hidden></div>
         <div class="input-guidance">
           <strong>What information does Auctor need?</strong>
@@ -332,6 +334,7 @@
             <li>Resource scope and human approval requirements</li>
             <li>Whether audit signing is enabled</li>
           </ul>
+          <p class="input-guidance-note"><strong>Microsoft Copilot Studio:</strong> export the solution that contains your agent as a .zip and drop it here. The agent files are read in this browser using the AAR Copilot Studio rules; nothing from them is uploaded. Only the minimised control facts are sent for assessment.</p>
           <p class="input-guidance-note">For Salesforce Agentforce, export the Agent Script and run the separate AAR CLI locally, following the <a href="https://github.com/jakinmade/agent-authority-record" target="_blank" rel="noopener noreferrer">AAR instructions</a>. Import the resulting JSON record here. Auctor does not upload or compile the original .agent file. The browser checks the AAR record structure but cannot independently prove who generated it. Do not include passwords, API keys, tokens, customer records, private prompts or endpoint URLs. Generic vendor exports remain best-effort; missing control information is not assumed.</p>
         </div>
       </div>

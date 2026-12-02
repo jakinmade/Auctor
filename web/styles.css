@@ -635,3 +635,5 @@ button:disabled{cursor:wait;opacity:.65}
 .review-steps{margin:18px 0;padding-left:22px;line-height:1.6}.review-steps li{margin:6px 0}
 .compare-inputs{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:16px 0}.compare-inputs label{display:flex;flex-direction:column;gap:6px;font-size:14px}
 #compare-result h4{margin:14px 0 4px}.finding-refs{font-size:13px;opacity:.85}
+
+.folder-pick{margin:8px 0 0;font-size:14px}.folder-pick label{cursor:pointer}.folder-pick label span{text-decoration:underline}.folder-pick input{display:block;margin-top:6px;font-size:13px}

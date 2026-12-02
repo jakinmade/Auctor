@@ -1,4 +1,6 @@
 import { extractAarFacts } from "./acr.js";
+import { assessEntries } from "./cs-reader.js";
+import { unzipSync } from "./vendor/fflate.js";
 const $ = id => document.getElementById(id);
 const safeText = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -302,7 +304,43 @@ $("assess-agent-button").addEventListener("click",async()=>{
 });
 
 let sanitisedPending=null;
+// Copilot Studio exports (zip or folder) are read here, in the browser, by the AAR Copilot Studio rules.
+// Nothing from them is uploaded: only the minimised control facts go on to the assessment.
+function stripSharedFolder(entries){
+  const firsts=new Set(entries.map(e=>e.rel.split("/")[0]));
+  if(firsts.size===1&&entries.every(e=>e.rel.includes("/"))){const top=[...firsts][0]+"/";return entries.map(e=>({rel:e.rel.slice(top.length),bytes:e.bytes}));}
+  return entries;
+}
+async function readCopilotStudio(files){
+  let entries=[];
+  if(files.length===1&&/\.zip$/i.test(files[0].name)){
+    if(files[0].size>50*1024*1024)throw new Error("This zip is larger than 50 MB. Export only the agent.");
+    const unzipped=unzipSync(new Uint8Array(await files[0].arrayBuffer()));
+    entries=Object.entries(unzipped).filter(([name])=>!name.endsWith("/")&&!name.startsWith("__MACOSX/")).map(([rel,bytes])=>({rel,bytes}));
+  } else {
+    for(const f of files){ if(f.size>5*1024*1024)throw new Error("A file in this folder is too large: "+f.name); entries.push({rel:(f.webkitRelativePath||f.name),bytes:new Uint8Array(await f.arrayBuffer())}); }
+  }
+  if(!entries.length)throw new Error("No files found in what you chose.");
+  return assessEntries(stripSharedFolder(entries),"copilot-studio-agent");
+}
+async function handleAgentFiles(files,inputEl){
+  $("file-selected").hidden=true;$("redaction-preview").hidden=true;$("seal-result").hidden=true;sanitisedPending=null;
+  if(!files||!files.length)return;
+  try{
+    $("file-selected").hidden=false;$("file-selected").textContent="Reading the Copilot Studio agent in this browser…";
+    const record=await readCopilotStudio([...files]);
+    const selectedStage=$("assessment-stage").value;
+    const payload=localMinimise(record,selectedStage);
+    sanitisedPending=payload;
+    $("file-selected").textContent="Copilot Studio agent read locally ("+record.status+"). Capability inventory: "+payload.tools.length+" actions; "+payload.subagent_count+" connected agents. Nothing from your files has been sent.";
+    renderRedactionPreview(payload);
+  }catch(error){
+    $("file-selected").hidden=false;$("file-selected").textContent=error.message||"These files could not be read.";
+  }finally{ if(inputEl)inputEl.value=""; }
+}
+$("snapshot-folder").addEventListener("change",event=>handleAgentFiles(event.target.files,event.target));
 $("snapshot-file").addEventListener("change",async event=>{
+  if(event.target.files?.[0]&&/\.zip$/i.test(event.target.files[0].name))return handleAgentFiles(event.target.files,event.target);
   const file=event.target.files?.[0];
   $("file-selected").hidden=true;
   $("redaction-preview").hidden=true;
