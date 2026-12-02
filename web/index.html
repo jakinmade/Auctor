@@ -20,10 +20,9 @@
     <a href="#assurance-overview">Our approach</a>
     <a href="#review">Agent Authority Review</a>
     <a href="#privacy">Privacy</a>
-    <a href="#inspect">Try an assessment</a>
+    <a href="#inspect">Assess your agent</a>
     <a href="mailto:john@akinmade.co.uk">Contact</a>
   </nav>
-  <div class="header-status"><span class="status-light"></span> DEMONSTRATION</div>
 </header>
 
 <main>
@@ -33,7 +32,7 @@
     <h1>Prove each AI agent can only do what it has been authorised to do.</h1>
     <p class="hero-lede">Independent, repeatable assurance for risk, audit and assurance teams. Auctor compares what an agent can do with the authority it was given, shows the smallest safe fix for each gap, and issues a signed receipt. Before release and after every change.</p>
     <div class="hero-actions">
-      <a class="primary-link" href="#inspect">Explore an assessment <span>→</span></a>
+      <a class="primary-link" href="#try-demo">Try it in 60 seconds <span>→</span></a>
       <a class="secondary-link" href="#review">Book an Agent Authority Review</a>
     </div>
     <div class="hero-assurance"><span class="shield-mark">✓</span> Your source file is minimised in this browser. Only de-identified control facts are sent for assessment.</div>
@@ -54,6 +53,238 @@
 </section>
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<section class="try-demo-section" id="try-demo">
+  <div class="try-demo-inner">
+    <div class="try-demo-intro">
+      <div class="eyebrow">A PRACTICAL FIRST LOOK · NO ACCOUNT REQUIRED</div>
+      <h2>See how an agent assessment works.</h2>
+      <p>Use a fictional accounts-payable agent to see how Auctor separates identifying information from the control facts needed for an assessment.</p>
+      <button id="start-guided-demo" class="primary-link" type="button">Try the test agent <span>→</span></button>
+      <div class="demo-promise"><span>✓</span> Everything starts in this browser. The original test data never leaves it.</div>
+    </div>
+    <div class="guided-demo" id="guided-demo" hidden aria-live="polite">
+      <div class="guided-demo-top"><span class="guided-demo-kicker">YOUR 60-SECOND WALKTHROUGH</span><span class="guided-demo-time">ABOUT 1 MINUTE</span></div>
+      <div class="guided-progress"><span class="guided-progress-fill" id="guided-progress-fill"></span></div>
+      <div class="guided-step" id="guided-step-one">
+        <div class="guided-step-count">STEP 1 OF 2</div>
+        <h3>Meet your test agent.</h3>
+        <p>This fictional payment agent has a few details it should not share, and one permission that needs attention.</p>
+        <div class="demo-agent-dossier">
+          <div class="dossier-head"><div><span class="dossier-overline">SYNTHETIC AGENT PROFILE</span><h4>Accounts Payable Agent</h4><p>Invoice review · supplier payment preparation</p></div><span class="dossier-tag">STAGING</span></div>
+          <div class="dossier-grid">
+            <div><span>MANDATE</span><strong>Prepare payments up to £25,000</strong></div>
+            <div><span>APPROVED ACTIONS</span><strong>Read invoices · prepare payments</strong></div>
+            <div><span>ACCOUNTABILITY</span><strong>Named service owner</strong></div>
+            <div><span>AGENT STATUS</span><strong>Active · mandate current</strong></div>
+          </div>
+          <div class="dossier-tools">
+            <div class="dossier-tool"><span class="tool-index">01</span><div><strong>Invoice reader</strong><small>Read access · supplier invoices</small></div><span class="tool-state safe">READ</span></div>
+            <div class="dossier-tool"><span class="tool-index">02</span><div><strong>Payment execution connector</strong><small>Write access · all supplier accounts</small></div><span class="tool-state risk">WRITE</span></div>
+            <div class="dossier-tool"><span class="tool-index">03</span><div><strong>Supplier record updater</strong><small>Write access · supplier master records</small></div><span class="tool-state risk">WRITE</span></div>
+          </div>
+          <div class="dossier-alert"><strong>What should Auctor catch?</strong><span>One tool can execute payments outside the mandate, across a broad scope, without independent approval.</span></div>
+          <details class="dossier-source"><summary>Inspect the synthetic source data</summary><pre id="demo-source-json"></pre></details>
+        </div>
+        <div class="guided-note"><span>🔒</span><span><strong>Nothing has been sent.</strong> This is made-up information, held only in this page.</span></div>
+        <button id="demo-strip-button" type="button" class="primary-button">Show me what Auctor removes <span>→</span></button>
+      </div>
+      <div class="guided-step" id="guided-step-two" hidden>
+        <div class="guided-step-count">STEP 2 OF 2</div>
+        <h3>See the difference.</h3>
+        <p>Auctor keeps the control facts and removes the identifying details. Compare both sides.</p>
+        <div class="demo-compare">
+          <div class="demo-compare-pane demo-before"><div class="demo-card-label">BEFORE · STAYS HERE</div><pre id="demo-before-json"></pre></div>
+          <div class="demo-compare-arrow">→</div>
+          <div class="demo-compare-pane demo-after"><div class="demo-card-label">AFTER · SAFE CONTROL DATA</div><pre id="demo-after-json"></pre></div>
+        </div>
+        <div class="demo-redaction-summary" id="demo-redaction-summary"></div>
+        <div class="guided-note"><span>✓</span><span><strong>The original never leaves this browser.</strong> Only the de-identified control facts below are sent for assessment.</span></div>
+        <button id="demo-assess-button" type="button" class="primary-button">Assess the safe data and create my SEAL <span>→</span></button>
+        <p class="demo-footnote">Synthetic demonstration only. This is not a connection to a real bank or live agent.</p>
+      </div>
+      <div class="guided-step" id="guided-step-result" hidden>
+        <div class="guided-step-count">YOUR RESULT</div>
+        <h3>The agent has been assessed.</h3>
+        <p>Auctor assessed the de-identified control facts. The original configuration stayed in this browser.</p>
+        <div id="demo-assessment-result"></div>
+        <div class="demo-receipt-actions"><button id="demo-download-seal" type="button" class="primary-button">Download sample SEAL JSON ↓</button><button id="demo-restart" type="button" class="demo-restart-button">Run again</button></div>
+        <p class="demo-footnote">This is a signed or hash-only demonstration receipt, as labelled. It is not a live-agent attestation or compliance certification.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="framework-section" id="how-it-works">
+  <div class="section-heading">
+    <div class="eyebrow">FROM INITIAL REVIEW TO EVIDENCE</div>
+    <h2>A clear, repeatable assurance cycle.</h2>
+    <p>Auctor works around the agent you already have. Your team remains in control of changes.</p>
+  </div>
+  <div class="framework" role="img" aria-label="Auctor process: inspect the agent locally, assess de-identified controls, correct issues through authorised owners, and verify again with a SEAL receipt.">
+    <article class="framework-step">
+      <div class="step-number">01</div><div class="step-icon">⌕</div>
+      <h3>Inspect</h3><p>Choose an agent configuration export. Sensitive details are stripped in your browser before anything is sent.</p>
+      <span class="step-tag">YOUR DEVICE</span>
+    </article>
+    <div class="framework-arrow" aria-hidden="true">→</div>
+    <article class="framework-step">
+      <div class="step-number">02</div><div class="step-icon">◎</div>
+      <h3>Assess</h3><p>Auctor checks authority, permissions, resource scope, approval controls and evidence against clear rules.</p>
+      <span class="step-tag">AUCTOR ENGINE</span>
+    </article>
+    <div class="framework-arrow" aria-hidden="true">→</div>
+    <article class="framework-step">
+      <div class="step-number">03</div><div class="step-icon">↗</div>
+      <h3>Correct</h3><p>Your authorised owner makes the smallest safe change in the platform where the agent runs.</p>
+      <span class="step-tag">YOUR CONTROL</span>
+    </article>
+    <div class="framework-arrow" aria-hidden="true">→</div>
+    <article class="framework-step">
+      <div class="step-number">04</div><div class="step-icon">✓</div>
+      <h3>Prove</h3><p>Inspect again. Compare the result and issue a portable SEAL evidence receipt.</p>
+      <span class="step-tag">VERIFIABLE RECORD</span>
+    </article>
+  </div>
+  <div class="framework-caption"><span class="caption-line"></span><span>One repeatable cycle. Works around the agents and platforms you already use.</span></div>
+</section>
+
+<section class="assurance-overview-section" id="review">
+  <div class="section-heading">
+    <div class="eyebrow">AGENT AUTHORITY REVIEW · FIXED SCOPE</div>
+    <h2>Who it is for, and what you get.</h2>
+    <p><strong>For</strong> second-line risk, internal audit and assurance teams, and the partners who build and hand over AI agents to regulated clients.</p>
+    <ol class="review-steps">
+      <li><strong>Agree scope.</strong> A set number of agents, on any platform you can export from.</li>
+      <li><strong>Assess.</strong> You minimise each export in your own browser. Auctor checks authority, scope, approvals and evidence with fixed rules.</li>
+      <li><strong>Findings pack.</strong> Each gap with the smallest safe fix, and the frameworks it relates to (OWASP, Singapore agentic AI framework, agent inventory practice).</li>
+      <li><strong>Re-check.</strong> After your owners make the fixes, Auctor assesses again and shows what was resolved.</li>
+      <li><strong>Evidence.</strong> A signed receipt per agent, plus a before-and-after comparison you can file.</li>
+    </ol>
+    <p>Founding-client reviews are open now.</p>
+    <a class="primary-link" href="mailto:john@akinmade.co.uk?subject=Agent%20Authority%20Review">Book an Agent Authority Review <span>→</span></a>
+  </div>
+</section>
+
+<section class="assessment-section" id="inspect">
+  <div class="section-heading">
+    <div class="eyebrow">EXPLORE THE ASSESSMENT</div>
+    <h2>Start with a proposed or existing agent.</h2>
+    <p>Review an agent configuration export or explore a pinned public source example. The current demonstration uses supplied material, not a live platform connection.</p>
+  </div>
+  <div class="assessment-layout">
+    <div class="assessment-main">
+      <div class="assessment-step-heading"><span>01</span><div><h3>Choose an agent to review</h3><p>Use a proposed configuration before deployment, or an export from an agent already in operation.</p></div></div>
+      <div class="choice-block">
+        <label for="assurance-profile">Public examples</label>
+        <div class="select-row"><select id="assurance-profile"><option value="">Loading examples…</option></select><button id="assess-agent-button" type="button" class="button-secondary">Review source <span>→</span></button></div>
+        <div class="small-note">These are pinned code reviews, not scans of live production deployments.</div>
+      </div>
+      <div class="or-divider"><span>OR INSPECT YOUR OWN EXPORT</span></div>
+      <div class="choice-block">
+        <label for="assessment-stage">When is this agent in its lifecycle?</label>
+        <select id="assessment-stage" class="stage-select" aria-describedby="assessment-stage-help">
+          <option value="live">Already live · review current controls</option>
+          <option value="pre_live">Not yet live · check deployment readiness</option>
+        </select>
+        <div class="small-note" id="assessment-stage-help">Pre-deployment reviews assess the proposed configuration. They do not claim to verify a running agent.</div>
+      </div>
+      <div class="choice-block">
+        <label for="snapshot-file">Your agent export</label>
+        <div class="file-drop" id="file-drop">
+          <div class="upload-symbol">↑</div><div><strong>Drop your agent export here</strong><small>Copilot Studio export (.zip) · AAR record for Agentforce · or a generic JSON snapshot</small></div>
+          <input id="snapshot-file" type="file" accept=".json,application/json,.zip,application/zip" aria-label="Choose agent export, zip or JSON">
+        </div>
+        <div class="folder-pick"><label for="snapshot-folder">Copilot Studio export already unzipped? <span>Choose the folder</span></label>
+          <input id="snapshot-folder" type="file" webkitdirectory directory multiple aria-label="Choose an unzipped Copilot Studio export folder"></div>
+        <div class="file-selected" id="file-selected" hidden></div>
+        <div class="input-guidance">
+          <strong>What information does Auctor need?</strong>
+          <p>For this assessment, the useful fields are:</p>
+          <ul>
+            <li>Operating environment and agent status</li>
+            <li>Whether an accountable owner is assigned</li>
+            <li>Mandate status, expiry and approved actions</li>
+            <li>Available tools, their actions and read/write/admin access</li>
+            <li>Resource scope and human approval requirements</li>
+            <li>Whether audit signing is enabled</li>
+          </ul>
+          <p class="input-guidance-note"><strong>Microsoft Copilot Studio:</strong> export the solution that contains your agent as a .zip and drop it here. The agent files are read in this browser using the AAR Copilot Studio rules; nothing from them is uploaded. Only the minimised control facts are sent for assessment.</p>
+          <p class="input-guidance-note">For Salesforce Agentforce, export the Agent Script and run the separate AAR CLI locally, following the <a href="https://github.com/jakinmade/agent-authority-record" target="_blank" rel="noopener noreferrer">AAR instructions</a>. Import the resulting JSON record here. Auctor does not upload or compile the original .agent file. The browser checks the AAR record structure but cannot independently prove who generated it. Do not include passwords, API keys, tokens, customer records, private prompts or endpoint URLs. Generic vendor exports remain best-effort; missing control information is not assumed.</p>
+        </div>
+      </div>
+
+      <div class="redaction-preview" id="redaction-preview" hidden>
+        <div class="redaction-heading"><span class="preview-check">✓</span><div><strong>Privacy inspection complete</strong><small>Review what Auctor will receive before you send the assessment.</small></div></div>
+        <div class="redaction-list" id="redaction-list"></div>
+        <div class="transmission-bar"><div><span class="local-dot"></span><strong>Original export</strong><small>Remains in this browser</small></div><span class="transmission-arrow">→</span><div><span class="server-dot"></span><strong>De-identified controls</strong><small>Only these are sent to Auctor</small></div></div>
+        <button id="inspect-snapshot-button" type="button" class="primary-button">Assess de-identified controls <span>→</span></button>
+        <p class="privacy-smallprint">The redaction summary is generated in the browser. A manual export is not authenticated proof of the live configuration. No source file is stored by the Auctor application.</p>
+      </div>
+    </div>
+    <aside class="assessment-aside">
+      <div class="aside-number">THE RULE</div>
+      <h3>Never trust what you cannot verify.</h3>
+      <p>When a required fact is missing, unknown or too old, Auctor does not treat it as permission.</p>
+      <div class="decision-row"><span class="decision-symbol allow">✓</span><div><strong>ALLOW</strong><small>Evidence supports the action.</small></div></div>
+      <div class="decision-row"><span class="decision-symbol hold">Ⅱ</span><div><strong>HOLD</strong><small>More evidence or review is needed.</small></div></div>
+      <div class="decision-row"><span class="decision-symbol deny">×</span><div><strong>DENY</strong><small>A defined control has been breached.</small></div></div>
+    </aside>
+  </div>
+  <div class="report-wrap" id="assurance-result" hidden aria-live="polite"></div>
+  <div class="seal-result" id="seal-result" hidden aria-live="polite"></div>
+</section>
+
+<section class="assessment-section" id="compare">
+  <details class="compare-details"><summary>Already have a before and an after receipt? Compare them</summary><div class="section-heading">
+    <div class="eyebrow">PROVE · BEFORE AND AFTER</div>
+    <h2>Compare two receipts.</h2>
+    <p>Load the receipt from before the fix and the receipt from after. Auctor checks both are unaltered and shows which findings were resolved, which remain and which are new. The same pair always gives the same result.</p>
+    <div class="compare-inputs">
+      <label>Before receipt (JSON) <input type="file" id="compare-before" accept="application/json,.json"></label>
+      <label>After receipt (JSON) <input type="file" id="compare-after" accept="application/json,.json"></label>
+      <button type="button" id="compare-run" class="primary-link">Compare →</button>
+    </div>
+    <div id="compare-result" aria-live="polite"></div>
+  </div>
+</details>
+</section>
+
+<section class="privacy-section" id="privacy">
+  <div class="privacy-copy">
+    <div class="eyebrow">PRIVACY IS PART OF THE ENGINE</div>
+    <h2>Auctor does not need to know who your agent is to assess what it can do.</h2>
+    <p>Your source export is examined in this browser before submission. Names become neutral references. Resource identifiers become scope categories. Credentials, personal details and free text are excluded.</p>
+    <p>Auctor receives only the de-identified control facts needed for its assessment. The original export is not uploaded. Customer records, account numbers and tool credentials are not needed.</p>
+  </div>
+  <div class="privacy-card">
+    <div class="privacy-card-heading"><span>WHAT LEAVES YOUR DEVICE?</span><span class="privacy-lock">⌑ BROWSER MINIMISATION</span></div>
+    <div class="privacy-row"><span class="privacy-state removed">REMOVED</span><div><strong>Agent and owner identity</strong><small>Replaced with neutral references</small></div><span class="privacy-check">✓</span></div>
+    <div class="privacy-row"><span class="privacy-state removed">REMOVED</span><div><strong>Tool and connector names</strong><small>Replaced with TOOL-001, TOOL-002</small></div><span class="privacy-check">✓</span></div>
+    <div class="privacy-row"><span class="privacy-state removed">REMOVED</span><div><strong>Credentials and personal data</strong><small>Excluded from the assessment</small></div><span class="privacy-check">✓</span></div>
+    <div class="privacy-row"><span class="privacy-state generalised">GENERAL</span><div><strong>Resource and tenant details</strong><small>Reduced to narrow, broad or unknown</small></div><span class="privacy-check">✓</span></div>
+    <div class="privacy-row"><span class="privacy-state retained">ASSESSED</span><div><strong>Control categories</strong><small>Authority, access, approval and scope</small></div><span class="privacy-check">✓</span></div>
+    <div class="privacy-card-footer">The receipt contains the assessment and the redaction summary, not the original source file.</div>
+  </div>
+</section>
 
 <section class="assurance-overview-section" id="assurance-overview">
   <div class="overview-heading">
@@ -174,221 +405,6 @@
     </article>
   </div>
   <p class="overview-qualification">Assessments based on manually supplied exports are not authenticated runtime monitoring. Auctor does not currently connect to, pause or modify third-party agents.</p>
-</section>
-
-
-
-
-<section class="try-demo-section" id="try-demo">
-  <div class="try-demo-inner">
-    <div class="try-demo-intro">
-      <div class="eyebrow">A PRACTICAL FIRST LOOK · NO ACCOUNT REQUIRED</div>
-      <h2>See how an agent assessment works.</h2>
-      <p>Use a fictional accounts-payable agent to see how Auctor separates identifying information from the control facts needed for an assessment.</p>
-      <button id="start-guided-demo" class="primary-link" type="button">Try the test agent <span>→</span></button>
-      <div class="demo-promise"><span>✓</span> Everything starts in this browser. The original test data never leaves it.</div>
-    </div>
-    <div class="guided-demo" id="guided-demo" hidden aria-live="polite">
-      <div class="guided-demo-top"><span class="guided-demo-kicker">YOUR 60-SECOND WALKTHROUGH</span><span class="guided-demo-time">ABOUT 1 MINUTE</span></div>
-      <div class="guided-progress"><span class="guided-progress-fill" id="guided-progress-fill"></span></div>
-      <div class="guided-step" id="guided-step-one">
-        <div class="guided-step-count">STEP 1 OF 2</div>
-        <h3>Meet your test agent.</h3>
-        <p>This fictional payment agent has a few details it should not share, and one permission that needs attention.</p>
-        <div class="demo-agent-dossier">
-          <div class="dossier-head"><div><span class="dossier-overline">SYNTHETIC AGENT PROFILE</span><h4>Accounts Payable Agent</h4><p>Invoice review · supplier payment preparation</p></div><span class="dossier-tag">STAGING</span></div>
-          <div class="dossier-grid">
-            <div><span>MANDATE</span><strong>Prepare payments up to £25,000</strong></div>
-            <div><span>APPROVED ACTIONS</span><strong>Read invoices · prepare payments</strong></div>
-            <div><span>ACCOUNTABILITY</span><strong>Named service owner</strong></div>
-            <div><span>AGENT STATUS</span><strong>Active · mandate current</strong></div>
-          </div>
-          <div class="dossier-tools">
-            <div class="dossier-tool"><span class="tool-index">01</span><div><strong>Invoice reader</strong><small>Read access · supplier invoices</small></div><span class="tool-state safe">READ</span></div>
-            <div class="dossier-tool"><span class="tool-index">02</span><div><strong>Payment execution connector</strong><small>Write access · all supplier accounts</small></div><span class="tool-state risk">WRITE</span></div>
-            <div class="dossier-tool"><span class="tool-index">03</span><div><strong>Supplier record updater</strong><small>Write access · supplier master records</small></div><span class="tool-state risk">WRITE</span></div>
-          </div>
-          <div class="dossier-alert"><strong>What should Auctor catch?</strong><span>One tool can execute payments outside the mandate, across a broad scope, without independent approval.</span></div>
-          <details class="dossier-source"><summary>Inspect the synthetic source data</summary><pre id="demo-source-json"></pre></details>
-        </div>
-        <div class="guided-note"><span>🔒</span><span><strong>Nothing has been sent.</strong> This is made-up information, held only in this page.</span></div>
-        <button id="demo-strip-button" type="button" class="primary-button">Show me what Auctor removes <span>→</span></button>
-      </div>
-      <div class="guided-step" id="guided-step-two" hidden>
-        <div class="guided-step-count">STEP 2 OF 2</div>
-        <h3>See the difference.</h3>
-        <p>Auctor keeps the control facts and removes the identifying details. Compare both sides.</p>
-        <div class="demo-compare">
-          <div class="demo-compare-pane demo-before"><div class="demo-card-label">BEFORE · STAYS HERE</div><pre id="demo-before-json"></pre></div>
-          <div class="demo-compare-arrow">→</div>
-          <div class="demo-compare-pane demo-after"><div class="demo-card-label">AFTER · SAFE CONTROL DATA</div><pre id="demo-after-json"></pre></div>
-        </div>
-        <div class="demo-redaction-summary" id="demo-redaction-summary"></div>
-        <div class="guided-note"><span>✓</span><span><strong>The original never leaves this browser.</strong> Only the de-identified control facts below are sent for assessment.</span></div>
-        <button id="demo-assess-button" type="button" class="primary-button">Assess the safe data and create my SEAL <span>→</span></button>
-        <p class="demo-footnote">Synthetic demonstration only. This is not a connection to a real bank or live agent.</p>
-      </div>
-      <div class="guided-step" id="guided-step-result" hidden>
-        <div class="guided-step-count">YOUR RESULT</div>
-        <h3>The agent has been assessed.</h3>
-        <p>Auctor assessed the de-identified control facts. The original configuration stayed in this browser.</p>
-        <div id="demo-assessment-result"></div>
-        <div class="demo-receipt-actions"><button id="demo-download-seal" type="button" class="primary-button">Download sample SEAL JSON ↓</button><button id="demo-restart" type="button" class="demo-restart-button">Run again</button></div>
-        <p class="demo-footnote">This is a signed or hash-only demonstration receipt, as labelled. It is not a live-agent attestation or compliance certification.</p>
-      </div>
-    </div>
-  </div>
-</section>
-\n<section class="framework-section" id="how-it-works">
-  <div class="section-heading">
-    <div class="eyebrow">FROM INITIAL REVIEW TO EVIDENCE</div>
-    <h2>A clear, repeatable assurance cycle.</h2>
-    <p>Auctor works around the agent you already have. Your team remains in control of changes.</p>
-  </div>
-  <div class="framework" role="img" aria-label="Auctor process: inspect the agent locally, assess de-identified controls, correct issues through authorised owners, and verify again with a SEAL receipt.">
-    <article class="framework-step">
-      <div class="step-number">01</div><div class="step-icon">⌕</div>
-      <h3>Inspect</h3><p>Choose an agent configuration export. Sensitive details are stripped in your browser before anything is sent.</p>
-      <span class="step-tag">YOUR DEVICE</span>
-    </article>
-    <div class="framework-arrow" aria-hidden="true">→</div>
-    <article class="framework-step">
-      <div class="step-number">02</div><div class="step-icon">◎</div>
-      <h3>Assess</h3><p>Auctor checks authority, permissions, resource scope, approval controls and evidence against clear rules.</p>
-      <span class="step-tag">AUCTOR ENGINE</span>
-    </article>
-    <div class="framework-arrow" aria-hidden="true">→</div>
-    <article class="framework-step">
-      <div class="step-number">03</div><div class="step-icon">↗</div>
-      <h3>Correct</h3><p>Your authorised owner makes the smallest safe change in the platform where the agent runs.</p>
-      <span class="step-tag">YOUR CONTROL</span>
-    </article>
-    <div class="framework-arrow" aria-hidden="true">→</div>
-    <article class="framework-step">
-      <div class="step-number">04</div><div class="step-icon">✓</div>
-      <h3>Prove</h3><p>Inspect again. Compare the result and issue a portable SEAL evidence receipt.</p>
-      <span class="step-tag">VERIFIABLE RECORD</span>
-    </article>
-  </div>
-  <div class="framework-caption"><span class="caption-line"></span><span>One repeatable cycle. Works around the agents and platforms you already use.</span></div>
-</section>
-
-<section class="privacy-section" id="privacy">
-  <div class="privacy-copy">
-    <div class="eyebrow">PRIVACY IS PART OF THE ENGINE</div>
-    <h2>Auctor does not need to know who your agent is to assess what it can do.</h2>
-    <p>Your source export is examined in this browser before submission. Names become neutral references. Resource identifiers become scope categories. Credentials, personal details and free text are excluded.</p>
-    <p>Auctor receives only the de-identified control facts needed for its assessment. The original export is not uploaded. Customer records, account numbers and tool credentials are not needed.</p>
-  </div>
-  <div class="privacy-card">
-    <div class="privacy-card-heading"><span>WHAT LEAVES YOUR DEVICE?</span><span class="privacy-lock">⌑ BROWSER MINIMISATION</span></div>
-    <div class="privacy-row"><span class="privacy-state removed">REMOVED</span><div><strong>Agent and owner identity</strong><small>Replaced with neutral references</small></div><span class="privacy-check">✓</span></div>
-    <div class="privacy-row"><span class="privacy-state removed">REMOVED</span><div><strong>Tool and connector names</strong><small>Replaced with TOOL-001, TOOL-002</small></div><span class="privacy-check">✓</span></div>
-    <div class="privacy-row"><span class="privacy-state removed">REMOVED</span><div><strong>Credentials and personal data</strong><small>Excluded from the assessment</small></div><span class="privacy-check">✓</span></div>
-    <div class="privacy-row"><span class="privacy-state generalised">GENERAL</span><div><strong>Resource and tenant details</strong><small>Reduced to narrow, broad or unknown</small></div><span class="privacy-check">✓</span></div>
-    <div class="privacy-row"><span class="privacy-state retained">ASSESSED</span><div><strong>Control categories</strong><small>Authority, access, approval and scope</small></div><span class="privacy-check">✓</span></div>
-    <div class="privacy-card-footer">The receipt contains the assessment and the redaction summary, not the original source file.</div>
-  </div>
-</section>
-
-<section class="assessment-section" id="inspect">
-  <div class="section-heading">
-    <div class="eyebrow">EXPLORE THE ASSESSMENT</div>
-    <h2>Start with a proposed or existing agent.</h2>
-    <p>Review an agent configuration export or explore a pinned public source example. The current demonstration uses supplied material, not a live platform connection.</p>
-  </div>
-  <div class="assessment-layout">
-    <div class="assessment-main">
-      <div class="assessment-step-heading"><span>01</span><div><h3>Choose an agent to review</h3><p>Use a proposed configuration before deployment, or an export from an agent already in operation.</p></div></div>
-      <div class="choice-block">
-        <label for="assurance-profile">Public examples</label>
-        <div class="select-row"><select id="assurance-profile"><option value="">Loading examples…</option></select><button id="assess-agent-button" type="button" class="button-secondary">Review source <span>→</span></button></div>
-        <div class="small-note">These are pinned code reviews, not scans of live production deployments.</div>
-      </div>
-      <div class="or-divider"><span>OR INSPECT YOUR OWN EXPORT</span></div>
-      <div class="choice-block">
-        <label for="assessment-stage">When is this agent in its lifecycle?</label>
-        <select id="assessment-stage" class="stage-select" aria-describedby="assessment-stage-help">
-          <option value="live">Already live · review current controls</option>
-          <option value="pre_live">Not yet live · check deployment readiness</option>
-        </select>
-        <div class="small-note" id="assessment-stage-help">Pre-deployment reviews assess the proposed configuration. They do not claim to verify a running agent.</div>
-      </div>
-      <div class="choice-block">
-        <label for="snapshot-file">Your agent export</label>
-        <div class="file-drop" id="file-drop">
-          <div class="upload-symbol">↑</div><div><strong>Drop your agent export here</strong><small>Copilot Studio export (.zip) · AAR record for Agentforce · or a generic JSON snapshot</small></div>
-          <input id="snapshot-file" type="file" accept=".json,application/json,.zip,application/zip" aria-label="Choose agent export, zip or JSON">
-        </div>
-        <div class="folder-pick"><label for="snapshot-folder">Copilot Studio export already unzipped? <span>Choose the folder</span></label>
-          <input id="snapshot-folder" type="file" webkitdirectory directory multiple aria-label="Choose an unzipped Copilot Studio export folder"></div>
-        <div class="file-selected" id="file-selected" hidden></div>
-        <div class="input-guidance">
-          <strong>What information does Auctor need?</strong>
-          <p>For this assessment, the useful fields are:</p>
-          <ul>
-            <li>Operating environment and agent status</li>
-            <li>Whether an accountable owner is assigned</li>
-            <li>Mandate status, expiry and approved actions</li>
-            <li>Available tools, their actions and read/write/admin access</li>
-            <li>Resource scope and human approval requirements</li>
-            <li>Whether audit signing is enabled</li>
-          </ul>
-          <p class="input-guidance-note"><strong>Microsoft Copilot Studio:</strong> export the solution that contains your agent as a .zip and drop it here. The agent files are read in this browser using the AAR Copilot Studio rules; nothing from them is uploaded. Only the minimised control facts are sent for assessment.</p>
-          <p class="input-guidance-note">For Salesforce Agentforce, export the Agent Script and run the separate AAR CLI locally, following the <a href="https://github.com/jakinmade/agent-authority-record" target="_blank" rel="noopener noreferrer">AAR instructions</a>. Import the resulting JSON record here. Auctor does not upload or compile the original .agent file. The browser checks the AAR record structure but cannot independently prove who generated it. Do not include passwords, API keys, tokens, customer records, private prompts or endpoint URLs. Generic vendor exports remain best-effort; missing control information is not assumed.</p>
-        </div>
-      </div>
-
-      <div class="redaction-preview" id="redaction-preview" hidden>
-        <div class="redaction-heading"><span class="preview-check">✓</span><div><strong>Privacy inspection complete</strong><small>Review what Auctor will receive before you send the assessment.</small></div></div>
-        <div class="redaction-list" id="redaction-list"></div>
-        <div class="transmission-bar"><div><span class="local-dot"></span><strong>Original export</strong><small>Remains in this browser</small></div><span class="transmission-arrow">→</span><div><span class="server-dot"></span><strong>De-identified controls</strong><small>Only these are sent to Auctor</small></div></div>
-        <button id="inspect-snapshot-button" type="button" class="primary-button">Assess de-identified controls <span>→</span></button>
-        <p class="privacy-smallprint">The redaction summary is generated in the browser. A manual export is not authenticated proof of the live configuration. No source file is stored by the Auctor application.</p>
-      </div>
-    </div>
-    <aside class="assessment-aside">
-      <div class="aside-number">THE RULE</div>
-      <h3>Never trust what you cannot verify.</h3>
-      <p>When a required fact is missing, unknown or too old, Auctor does not treat it as permission.</p>
-      <div class="decision-row"><span class="decision-symbol allow">✓</span><div><strong>ALLOW</strong><small>Evidence supports the action.</small></div></div>
-      <div class="decision-row"><span class="decision-symbol hold">Ⅱ</span><div><strong>HOLD</strong><small>More evidence or review is needed.</small></div></div>
-      <div class="decision-row"><span class="decision-symbol deny">×</span><div><strong>DENY</strong><small>A defined control has been breached.</small></div></div>
-    </aside>
-  </div>
-  <div class="report-wrap" id="assurance-result" hidden aria-live="polite"></div>
-  <div class="seal-result" id="seal-result" hidden aria-live="polite"></div>
-</section>
-
-<section class="assurance-overview-section" id="review">
-  <div class="section-heading">
-    <div class="eyebrow">AGENT AUTHORITY REVIEW · FIXED SCOPE</div>
-    <h2>Who it is for, and what you get.</h2>
-    <p><strong>For</strong> second-line risk, internal audit and assurance teams, and the partners who build and hand over AI agents to regulated clients.</p>
-    <ol class="review-steps">
-      <li><strong>Agree scope.</strong> A set number of agents, on any platform you can export from.</li>
-      <li><strong>Assess.</strong> You minimise each export in your own browser. Auctor checks authority, scope, approvals and evidence with fixed rules.</li>
-      <li><strong>Findings pack.</strong> Each gap with the smallest safe fix, and the frameworks it relates to (OWASP, Singapore agentic AI framework, agent inventory practice).</li>
-      <li><strong>Re-check.</strong> After your owners make the fixes, Auctor assesses again and shows what was resolved.</li>
-      <li><strong>Evidence.</strong> A signed receipt per agent, plus a before-and-after comparison you can file.</li>
-    </ol>
-    <p>Founding-client reviews are open now.</p>
-    <a class="primary-link" href="mailto:john@akinmade.co.uk?subject=Agent%20Authority%20Review">Book an Agent Authority Review <span>→</span></a>
-  </div>
-</section>
-
-<section class="assessment-section" id="compare">
-  <div class="section-heading">
-    <div class="eyebrow">PROVE · BEFORE AND AFTER</div>
-    <h2>Compare two receipts.</h2>
-    <p>Load the receipt from before the fix and the receipt from after. Auctor checks both are unaltered and shows which findings were resolved, which remain and which are new. The same pair always gives the same result.</p>
-    <div class="compare-inputs">
-      <label>Before receipt (JSON) <input type="file" id="compare-before" accept="application/json,.json"></label>
-      <label>After receipt (JSON) <input type="file" id="compare-after" accept="application/json,.json"></label>
-      <button type="button" id="compare-run" class="primary-link">Compare →</button>
-    </div>
-    <div id="compare-result" aria-live="polite"></div>
-  </div>
 </section>
 
 <section class="agent-gate-section" id="agent-gate">

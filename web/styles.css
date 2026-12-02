@@ -637,3 +637,6 @@ button:disabled{cursor:wait;opacity:.65}
 #compare-result h4{margin:14px 0 4px}.finding-refs{font-size:13px;opacity:.85}
 
 .folder-pick{margin:8px 0 0;font-size:14px}.folder-pick label{cursor:pointer}.folder-pick label span{text-decoration:underline}.folder-pick input{display:block;margin-top:6px;font-size:13px}
+
+.compare-details>summary{cursor:pointer;font-weight:600;padding:6px 0}.compare-details[open]>summary{margin-bottom:8px}
+.folder-pick input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.folder-pick label span{color:inherit;font-weight:600}
