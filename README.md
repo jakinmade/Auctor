@@ -15,7 +15,7 @@ Auctor is an assurance product with a deterministic assessment engine. The curre
 - **Deterministic assessment:** evaluates supplied authority and exposure facts and returns ALLOW, HOLD or DENY with stable reason codes. ALLOW means the supplied facts passed the current checks. It is not a reservation or external execution authorisation.
 - **Agent assurance:** deterministic checks for mandate validity, capability scope, tools, approvals, evidence freshness and related control gaps.
 - **Browser privacy minimisation:** the manual import path extracts de-identified control facts in the browser before submission.
-- **SEAL evidence receipt:** portable JSON with de-identified assessment facts, a SHA-256 integrity hash and optional Ed25519 signature.
+- **SEAL evidence receipt:** portable JSON with de-identified assessment facts, a SHA-256 integrity hash, a reproducible assessment digest and optional Ed25519 signature.
 - **AAR/ACR import:** extracts capability facts from supplied configuration exports. It does not prove that an export is authentic or matches a deployed runtime.
 
 ### Authority Foundation v1
@@ -88,13 +88,15 @@ A demonstration OpenAPI definition for the synthetic Copilot Studio path is in [
 
 ## Current release baseline
 
-**Baseline commit:** `507861c1a9248ad0a48c9eda30309396720bd12a` (30 November 2026).
+**Baseline commit:** `181b0af` (2 December 2026), on top of the 30 November baseline `507861c`.
 
-**Production deployment:** Railway deployment `cf58f588-756e-492c-8175-21bcd7251f1d`, successfully deployed from this commit. The public site is a demonstration environment.
+**Production deployment:** Railway deployment `4b746132-b524-4dff-8049-c882d7b20b47`, successfully deployed from this commit. The public site is a demonstration environment.
 
-**Automated verification:** GitHub Actions run [46405044566](https://github.com/jakinmade/Auctor/actions/runs/46405044566) completed successfully against this exact commit. The suite reported 81 Python tests and 3 JavaScript ACR import tests passing, together with browser JavaScript syntax and example JSON validation.
+**Automated verification:** GitHub Actions run [46844302448](https://github.com/jakinmade/Auctor/actions/runs/46844302448) completed successfully against this exact commit. The suite reported 90 Python tests and 3 JavaScript ACR import tests passing, together with browser JavaScript syntax and example JSON validation.
 
-**Authority Foundation v1** adds immutable passport, delegation, policy/control and decision-provenance domain contracts. These are validated domain contracts only. They are not wired into live assessment endpoints, persisted as an authority registry or attached to every decision/SEAL receipt. The existing decision engine, API routes, database schema, browser assets and SEAL v1 format remain unchanged. See [Authority Foundation](docs/AUTHORITY-FOUNDATION.md).
+**Reproducibility:** each SEAL receipt now carries an assessment digest. The same de-identified facts assessed under the same rules version always produce the same digest, and the verifier recomputes it. A repeatability run of 2,000 simulated agents, each assessed five times, produced identical findings and digests on every run; 5,000 simulated authority decisions, each evaluated five times, were identical and produced no ALLOW that the rules did not support. See [SEAL](docs/SEAL.md#assessment-digest-reproducibility).
+
+**Authority Foundation v1** adds immutable passport, delegation, policy/control and decision-provenance domain contracts. These are validated domain contracts only. They are not wired into live assessment endpoints, persisted as an authority registry or attached to every decision/SEAL receipt. The existing decision engine, API routes and database schema remain unchanged; SEAL v1 gained an additive assessment digest on 2 December 2026, and earlier receipts still verify. See [Authority Foundation](docs/AUTHORITY-FOUNDATION.md).
 
 **Release boundary:** Auctor is currently an independent agent-assurance and assessment demonstrator. It does not authenticate live agent workload identity, enforce passport policy at runtime, reserve shared exposure atomically, block external tool calls or execute transactions. The Cross-Mandate Ledger and runtime authority gateway remain future releases.
 
