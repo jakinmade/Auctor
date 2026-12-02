@@ -640,3 +640,14 @@ button:disabled{cursor:wait;opacity:.65}
 
 .compare-details>summary{cursor:pointer;font-weight:600;padding:6px 0}.compare-details[open]>summary{margin-bottom:8px}
 .folder-pick input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.folder-pick label span{color:inherit;font-weight:600}
+
+/* polish: calmer page */
+#review{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:36px 32px;margin:40px auto;max-width:1160px}
+#review .review-steps{list-style:none;padding:0;margin:22px 0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;counter-reset:step}
+#review .review-steps li{counter-increment:step;background:#f6f4ee;border-radius:10px;padding:16px 14px;margin:0;font-size:14px;line-height:1.5}
+#review .review-steps li::before{content:counter(step);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1f2a2e;color:#fff;font-size:12px;font-weight:700;margin-bottom:8px}
+#review .review-steps li strong{display:block;margin-bottom:4px}
+@media (max-width:900px){#review .review-steps{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){#review{padding:24px 18px;margin:24px 12px}#review .review-steps{grid-template-columns:1fr}}
+.guide-fold{margin-top:12px}.guide-fold>summary{cursor:pointer;font-weight:600;font-size:14px;padding:8px 0}
+.dev-fold{max-width:1160px;margin:24px auto 0;padding:0 24px}
