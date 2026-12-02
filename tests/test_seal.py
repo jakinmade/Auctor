@@ -122,3 +122,49 @@ class SealTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AssessmentDigestTests(SealTests):
+    def issue(self, report=None, **overrides):
+        args = dict(environment="staging", agent_status="active", mandate_status="unknown",
+                    redactions=[], dropped_field_count=0, now=datetime(2026, 11, 29, tzinfo=timezone.utc))
+        args.update(overrides)
+        return issue_seal(report or self.sample_report(), **args)
+
+    def digest(self, receipt):
+        return receipt["body"]["reproducibility"]["assessment_digest"]
+
+    def test_same_facts_give_same_digest_on_every_issue(self):
+        receipts = [self.issue() for _ in range(20)]
+        self.assertEqual(len({r["body"]["receipt_id"] for r in receipts}), 20)
+        self.assertEqual(len({self.digest(r) for r in receipts}), 1)
+
+    def test_digest_ignores_issue_time_and_privacy_summary(self):
+        a = self.issue()
+        b = self.issue(now=datetime(2026, 12, 25, tzinfo=timezone.utc),
+                       redactions=[{"category": "agent_identity", "count": 4, "method": "replaced"}],
+                       dropped_field_count=9)
+        self.assertEqual(self.digest(a), self.digest(b))
+
+    def test_digest_changes_when_a_finding_or_subject_changes(self):
+        base = self.digest(self.issue())
+        changed = self.sample_report()
+        changed["findings"][0]["severity"] = "high"
+        self.assertNotEqual(base, self.digest(self.issue(changed)))
+        self.assertNotEqual(base, self.digest(self.issue(environment="production")))
+
+    def test_verifier_checks_the_digest(self):
+        from seal import public_key_b64
+        receipt = self.issue()
+        self.assertTrue(verify_seal(receipt, public_key_b64(), "test-key-001")["assessment_digest_valid"])
+
+    def test_receipts_without_a_digest_still_verify(self):
+        from seal import canonical_json, digest_body, public_key_b64, _private_key
+        receipt = self.issue()
+        del receipt["body"]["reproducibility"]
+        receipt["integrity"]["body_hash"] = digest_body(receipt["body"])
+        message = canonical_json({"body": receipt["body"], "integrity": receipt["integrity"]})
+        receipt["signature"]["value"] = base64.b64encode(_private_key().sign(message)).decode("ascii")
+        verdict = verify_seal(receipt, public_key_b64(), "test-key-001")
+        self.assertTrue(verdict["valid"])
+        self.assertIsNone(verdict["assessment_digest_valid"])

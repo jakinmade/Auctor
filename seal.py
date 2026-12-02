@@ -19,6 +19,10 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 
 SEAL_FORMAT = "auctor-seal/1"
+# Identifies the assessment rules that produced a receipt. Bump it whenever a rule,
+# wording or threshold changes, so equal digests always mean "same rules, same facts".
+ASSESSMENT_RULES_VERSION = "auctor-assurance-rules/1"
+ASSESSMENT_DIGEST_COVERS = ["format", "rules_version", "subject", "assessment"]
 def seal_key_id() -> str:
     return os.getenv("AUCTOR_SEAL_KEY_ID", "auctor-seal-ed25519-1").strip() or "auctor-seal-ed25519-1"
 
@@ -38,6 +42,22 @@ def canonical_json(value: Any) -> bytes:
         value, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
         allow_nan=False,
     ).encode("utf-8")
+
+
+def assessment_digest(body: dict) -> str:
+    """Fingerprint of what was assessed and what was found.
+
+    It leaves out the receipt ID, issue time, privacy summary and evidence notes,
+    so the same de-identified facts assessed under the same rules always give the
+    same digest. Anyone can re-run an assessment and compare digests.
+    """
+    scope = {
+        "format": body["format"],
+        "rules_version": body["reproducibility"]["rules_version"],
+        "subject": body["subject"],
+        "assessment": body["assessment"],
+    }
+    return hashlib.sha256(canonical_json(scope)).hexdigest()
 
 
 def digest_body(body: dict) -> str:
@@ -167,7 +187,14 @@ def issue_seal(
             "session_attestation": "NOT_PROVIDED",
         },
         "limits": SEAL_LIMITS,
+        "reproducibility": {
+            "rules_version": ASSESSMENT_RULES_VERSION,
+            "assessment_digest": None,
+            "digest_covers": ASSESSMENT_DIGEST_COVERS,
+            "statement": "Re-assessing the same de-identified facts under the same rules version gives the same assessment digest.",
+        },
     }
+    body["reproducibility"]["assessment_digest"] = assessment_digest(body)
     integrity = {
         "algorithm": "SHA-256",
         "body_hash": digest_body(body),
@@ -234,6 +261,13 @@ def verify_seal(
             and signature.get("status") == "SIGNED"
             and key_matches
         )
-        return {"valid": bool(hash_valid and signature_valid), "hash_valid": hash_valid, "signature_valid": signature_valid}
+        # Receipts issued before the digest existed carry no reproducibility block: report None, not a failure.
+        repro = body.get("reproducibility")
+        digest_valid = None if repro is None else repro.get("assessment_digest") == assessment_digest(body)
+        return {
+            "valid": bool(hash_valid and signature_valid and digest_valid is not False),
+            "hash_valid": hash_valid, "signature_valid": signature_valid,
+            "assessment_digest_valid": digest_valid,
+        }
     except (KeyError, TypeError, ValueError, InvalidSignature):
         return {"valid": False, "hash_valid": False, "signature_valid": False}

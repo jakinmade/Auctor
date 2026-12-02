@@ -34,6 +34,9 @@ def main() -> int:
     print(f"Receipt ID: {receipt.get('body', {}).get('receipt_id', 'unknown')}")
     print(f"Body hash: {'VALID' if verdict['hash_valid'] else 'INVALID'}")
     print(f"Ed25519 signature: {'VALID' if verdict['signature_valid'] else 'INVALID'}")
+    digest_ok = verdict.get("assessment_digest_valid")
+    if digest_ok is not None:
+        print(f"Assessment digest: {'VALID' if digest_ok else 'INVALID'} ({receipt['body']['reproducibility']['assessment_digest']})")
     print(f"Overall: {'VERIFIED' if verdict['valid'] else 'NOT VERIFIED'}")
     return 0 if verdict["valid"] else 1
 

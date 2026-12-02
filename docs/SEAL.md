@@ -72,3 +72,11 @@ The test suite must demonstrate:
 - sensitive source identities are not present in the receipt body;
 - a hash-only receipt is clearly marked unsigned;
 - a receipt can be verified after download without access to the original agent export.
+
+## Assessment digest (reproducibility)
+
+Each receipt carries `body.reproducibility.assessment_digest`: a SHA-256 fingerprint over the receipt format, the assessment rules version (`auctor-assurance-rules/1`), the subject and the full assessment (status, findings and positive controls). It deliberately excludes the receipt ID, issue time, privacy summary and evidence notes.
+
+The same de-identified facts assessed under the same rules version always produce the same digest, so a reviewer can re-run an assessment and compare digests. A different digest means the facts, the findings or the rules version changed. The digest sits inside the hashed and signed body. The verifier recomputes it and reports `assessment_digest_valid`; receipts issued before this field existed report `None` and still verify.
+
+The rules version must be bumped whenever an assessment rule, wording or threshold changes.
