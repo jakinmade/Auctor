@@ -40,3 +40,15 @@ test('rejects oversized action inventories', () => {
   const large = valid(); large.actions = Array(101).fill(large.actions[0]); large.summary.executable_actions = 101;
   assert.throws(() => extractAarFacts(large), /more than 100/);
 });
+import fs from 'node:fs';
+test('reads a Copilot Studio record into control facts only, the same way every time', () => {
+  const rec = JSON.parse(fs.readFileSync(new URL('./fixtures/copilot-studio-hr.aar.json', import.meta.url)));
+  const runs = new Set(Array.from({ length: 10 }, () => JSON.stringify(extractAarFacts(rec))));
+  assert.equal(runs.size, 1);
+  const facts = extractAarFacts(rec);
+  assert.equal(facts.source_type, 'microsoft_copilot_studio_record');
+  assert.equal(facts.executable_action_count, rec.actions.length);
+  const text = JSON.stringify(facts);
+  for (const a of rec.actions) { assert.ok(!text.includes(a.topic)); if (a.target) assert.ok(!text.includes(a.target)); }
+  assert.ok(facts.actions.some(a => a.access === 'write'));
+});

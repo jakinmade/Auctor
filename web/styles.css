@@ -631,3 +631,7 @@ button:disabled{cursor:wait;opacity:.65}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+.review-steps{margin:18px 0;padding-left:22px;line-height:1.6}.review-steps li{margin:6px 0}
+.compare-inputs{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:16px 0}.compare-inputs label{display:flex;flex-direction:column;gap:6px;font-size:14px}
+#compare-result h4{margin:14px 0 4px}.finding-refs{font-size:13px;opacity:.85}

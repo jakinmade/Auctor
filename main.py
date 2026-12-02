@@ -235,6 +235,24 @@ async def seal_assess(request: Request):
     return JSONResponse(receipt, headers=no_store)
 
 
+@app.post("/api/v1/seal/compare")
+async def seal_compare(request: Request):
+    """Compare a before and an after receipt. Nothing is stored."""
+    import json
+    from seal import compare_seals
+    headers = {"Cache-Control": "no-store, private", "X-Content-Type-Options": "nosniff"}
+    try:
+        raw = await request.body()
+        if len(raw) > 512_000:
+            return JSONResponse({"error": "The receipts are too large to compare."}, status_code=413, headers=headers)
+        data = json.loads(raw)
+        return JSONResponse(compare_seals(data["before"], data["after"]), headers=headers)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc) if "altered" in str(exc) else "These are not valid Auctor receipts."}, status_code=422, headers=headers)
+    except (KeyError, TypeError, UnicodeDecodeError):
+        return JSONResponse({"error": "These are not valid Auctor receipts."}, status_code=422, headers=headers)
+
+
 @app.post("/api/v1/seal/verify")
 async def seal_verify(request: Request):
     """Verify the receipt hash and signature without storing the submitted receipt."""

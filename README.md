@@ -14,9 +14,11 @@ Auctor is an assurance product with a deterministic assessment engine. The curre
 
 - **Deterministic assessment:** evaluates supplied authority and exposure facts and returns ALLOW, HOLD or DENY with stable reason codes. ALLOW means the supplied facts passed the current checks. It is not a reservation or external execution authorisation.
 - **Agent assurance:** deterministic checks for mandate validity, capability scope, tools, approvals, evidence freshness and related control gaps.
+- **Framework tags:** each finding lists the frameworks it relates to (OWASP LLM03 Excessive Agency, OWASP Agentic Top 10, Singapore agentic AI framework, agent inventory practice). These are references, not compliance claims.
+- **Before-and-after comparison:** `POST /api/v1/seal/compare` checks two receipts are unaltered and reports findings resolved, still open and new, with a repeatable comparison digest.
 - **Browser privacy minimisation:** the manual import path extracts de-identified control facts in the browser before submission.
 - **SEAL evidence receipt:** portable JSON with de-identified assessment facts, a SHA-256 integrity hash, a reproducible assessment digest and optional Ed25519 signature.
-- **AAR/ACR import:** extracts capability facts from supplied configuration exports. It does not prove that an export is authentic or matches a deployed runtime.
+- **AAR/ACR import:** extracts capability facts from supplied configuration exports, including Agentforce AAR records and Copilot Studio records from the AAR Copilot Studio reader. It does not prove that an export is authentic or matches a deployed runtime.
 
 ### Authority Foundation v1
 

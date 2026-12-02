@@ -7,6 +7,7 @@ const boundedCount = value => Number.isInteger(value) && value >= 0 && value <= 
 export function extractAarFacts(record) {
   if (!record || typeof record !== 'object' || Array.isArray(record)) return null;
   if (record.record_type !== 'Agent Authority Record') return null;
+  if (record.platform === 'Microsoft Copilot Studio') return extractCopilotStudioFacts(record);
   if (typeof record.rules_version !== 'string' || !record.rules_version.startsWith('AAR-rules ')) return null;
   const summary = record.summary;
   if (!summary || typeof summary !== 'object' || Array.isArray(summary) || !Array.isArray(record.actions)) return null;
@@ -55,6 +56,47 @@ export function extractAarFacts(record) {
     executable_action_count: executableActions,
     handoff_action_count: handoffActions,
     handoff_route_configured: routedConnections > 0,
+    actions
+  };
+}
+
+/** Recognise a Copilot Studio record from the AAR Copilot Studio reader (copilot-studio/run.mjs --json).
+ * Only control facts are returned: no topic names, file paths, targets or input names leave this function.
+ */
+export function extractCopilotStudioFacts(record) {
+  if (typeof record.rules_version !== 'string' || !record.rules_version.startsWith('AAR-rules ')) return null;
+  if (!Array.isArray(record.actions) || !record.summary || typeof record.summary !== 'object') return null;
+  if (record.actions.length > 100) throw new Error('This record contains more than 100 actions. Split the assessment or reduce the export.');
+  const actions = record.actions.map(a => {
+    if (!a || typeof a !== 'object' || Array.isArray(a)) throw new Error('The Copilot Studio action inventory contains an invalid entry.');
+    const target = String(a.target || '').toLowerCase();
+    const changes = String(a.changes_data || 'unknown');
+    const access = changes === 'yes' || changes === 'likely' ? 'write' : changes === 'no' || changes === 'unlikely' ? 'read' : 'unknown';
+    const inputs = Array.isArray(a.llm_filled_inputs) ? a.llm_filled_inputs.length : 0;
+    if (inputs > 100) throw new Error('An action contains too many model-populated inputs.');
+    const confirmation = String(a.confirmation || '');
+    return {
+      action: '',
+      action_type: /\b(payment|payout|transfer|refund)/.test(target) ? 'payment.execute'
+        : access === 'write' ? 'record.update' : access === 'read' ? 'account.read' : 'other',
+      access,
+      scope_level: 'unknown',
+      requires_approval: false,
+      approval_mode: 'none',
+      enabled: true,
+      decided_by: a.decided_by === 'LLM' ? 'llm' : a.decided_by === 'Fixed logic' ? 'fixed' : 'unknown',
+      condition_present: (a.condition !== null && a.condition !== undefined && String(a.condition).trim() !== '') || a.in_topic_guard === true,
+      llm_input_count: inputs,
+      user_confirmation_required: /none/i.test(confirmation) ? false : /before/i.test(confirmation) ? true : null
+    };
+  });
+  return {
+    source_type: 'microsoft_copilot_studio_record',
+    inventory_complete: String(record.status || '').startsWith('Complete'),
+    subagent_count: record.actions.filter(a => String(a.target || '').startsWith('agent://')).length,
+    executable_action_count: actions.length,
+    handoff_action_count: record.actions.filter(a => /^TransferConversation/.test(String(a.kind || ''))).length,
+    handoff_route_configured: null,
     actions
   };
 }

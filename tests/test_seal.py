@@ -168,3 +168,43 @@ class AssessmentDigestTests(SealTests):
         verdict = verify_seal(receipt, public_key_b64(), "test-key-001")
         self.assertTrue(verdict["valid"])
         self.assertIsNone(verdict["assessment_digest_valid"])
+
+
+class CompareTests(SealTests):
+    def issue(self, report):
+        return issue_seal(report, environment="staging", agent_status="active", mandate_status="active",
+                          redactions=[], dropped_field_count=0, now=datetime(2026, 12, 1, tzinfo=timezone.utc))
+
+    def test_fixed_finding_shows_as_resolved_and_is_repeatable(self):
+        from seal import compare_seals
+        before = self.issue(self.sample_report())
+        fixed = self.sample_report(); fixed["findings"] = []
+        after = self.issue(fixed)
+        results = {compare_seals(before, after)["comparison_digest"] for _ in range(20)}
+        r = compare_seals(before, after)
+        self.assertEqual(r["summary"], {"resolved": 1, "still_open": 0, "new": 0})
+        self.assertEqual(len(results), 1)
+
+    def test_altered_receipt_is_refused(self):
+        from seal import compare_seals
+        before = self.issue(self.sample_report())
+        after = self.issue(self.sample_report())
+        after["body"]["assessment"]["findings"] = []
+        with self.assertRaises(ValueError):
+            compare_seals(before, after)
+
+    def test_findings_carry_framework_tags(self):
+        from assurance import FRAMEWORK_REFS
+        report = self.sample_report()
+        report["findings"][0]["relates_to"] = FRAMEWORK_REFS["TOOL_OUTSIDE_MANDATE"]
+        receipt = self.issue(report)
+        self.assertIn("LLM03", " ".join(receipt["body"]["assessment"]["findings"][0]["relates_to"]))
+
+
+class CompareCountTests(CompareTests):
+    def test_repeated_identical_findings_are_all_counted(self):
+        from seal import compare_seals
+        twice = self.sample_report(); twice["findings"] = twice["findings"] * 3
+        once = self.sample_report()
+        r = compare_seals(self.issue(twice), self.issue(once))
+        self.assertEqual(r["summary"], {"resolved": 2, "still_open": 1, "new": 0})

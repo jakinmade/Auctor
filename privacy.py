@@ -89,7 +89,7 @@ class SanitisedAgentSnapshot(BaseModel):
     approved_actions: list[ActionCategory] = Field(default_factory=list, max_length=100)
     tools: list[SanitisedTool] = Field(default_factory=list, max_length=100)
     capability_record_version: Literal["acr/1"] | None = None
-    capability_source_type: Literal["generic_json_snapshot", "salesforce_agent_authority_record", "unknown"] = "unknown"
+    capability_source_type: Literal["generic_json_snapshot", "salesforce_agent_authority_record", "microsoft_copilot_studio_record", "unknown"] = "unknown"
     capability_inventory_complete: bool = False
     subagent_count: int = Field(default=0, ge=0, le=100)
     handoff_action_count: int = Field(default=0, ge=0, le=100)
@@ -135,7 +135,8 @@ def to_internal_snapshot(request: SanitisedAgentSnapshot, *, now: datetime | Non
         agent_id="AGENT-01",
         name="Agent 01",
         platform="Redacted agent platform",
-        environment=request.environment,
+        # Fail closed: an unstated environment is assessed as production, the strictest case.
+        environment="production" if request.environment == "unknown" else request.environment,
         status=request.agent_status,
         owner="Accountable owner" if request.accountable_owner_present else None,
         observed_at=now,

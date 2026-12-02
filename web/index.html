@@ -18,7 +18,7 @@
   </a>
   <nav class="top-nav" aria-label="Page navigation">
     <a href="#assurance-overview">Our approach</a>
-    <a href="#agent-gate">Test an agent</a>
+    <a href="#review">Agent Authority Review</a>
     <a href="#privacy">Privacy</a>
     <a href="#inspect">Try an assessment</a>
     <a href="mailto:john@akinmade.co.uk">Contact</a>
@@ -30,11 +30,11 @@
 <section class="hero">
   <div class="hero-copy">
     <div class="eyebrow">INDEPENDENT ASSURANCE FOR AI AGENTS</div>
-    <h1>Know what your AI agents can do. Know what they are authorised to do.</h1>
-    <p class="hero-lede">Auctor compares an agent’s capabilities with its delegated authority, highlights control gaps and creates a record of the assessment. Review an existing agent or check a proposed configuration before release.</p>
+    <h1>Prove each AI agent can only do what it has been authorised to do.</h1>
+    <p class="hero-lede">Independent, repeatable assurance for risk, audit and assurance teams. Auctor compares what an agent can do with the authority it was given, shows the smallest safe fix for each gap, and issues a signed receipt. Before release and after every change.</p>
     <div class="hero-actions">
       <a class="primary-link" href="#inspect">Explore an assessment <span>→</span></a>
-      <a class="secondary-link" href="#assurance-overview">See the Auctor approach</a>
+      <a class="secondary-link" href="#review">Book an Agent Authority Review</a>
     </div>
     <div class="hero-assurance"><span class="shield-mark">✓</span> Your source file is minimised in this browser. Only de-identified control facts are sent for assessment.</div>
   </div>
@@ -63,8 +63,8 @@
   </div>
   <div class="overview-diagram architecture-exhibit">
     <div class="architecture-head">
-      <div><span class="architecture-kicker">THE AUCTOR ASSURANCE BOUNDARY</span><h3>Authority is checked before action. The decision is recorded after.</h3></div>
-      <span class="architecture-index">FIG. 01 <i> / CONTROL MODEL</i></span>
+      <div><span class="architecture-kicker">THE AUCTOR ASSURANCE BOUNDARY</span><h3>The assessment model: authority, capability, evidence.</h3></div>
+      <span class="architecture-index">FIG. 01 <i> / ASSESSMENT MODEL · NOT A LIVE GATEWAY</i></span>
     </div>
     <div class="architecture-canvas" role="img" aria-label="Assurance architecture. An agent acts within a declared mandate. Proposed actions cross the independent Auctor assurance boundary, where deterministic checks test authority, scope, constraints and evidence. The decision is allow, block or escalate. The outcome and decision inputs are recorded in an evidence receipt.">
       <svg class="architecture-svg" viewBox="0 0 1240 590" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch-title arch-desc">
@@ -126,9 +126,9 @@
           <rect x="984" y="94" width="190" height="68" rx="2" class="arch-allow"/>
           <text x="1002" y="120" class="arch-outcome-label">ALLOW</text><text x="1002" y="142" class="arch-outcome-copy">Within authority</text>
           <rect x="984" y="201" width="190" height="68" rx="2" class="arch-block"/>
-          <text x="1002" y="227" class="arch-outcome-label">BLOCK</text><text x="1002" y="249" class="arch-outcome-copy">Outside authority</text>
+          <text x="1002" y="227" class="arch-outcome-label">DENY</text><text x="1002" y="249" class="arch-outcome-copy">Outside authority</text>
           <rect x="984" y="308" width="190" height="68" rx="2" class="arch-escalate"/>
-          <text x="1002" y="334" class="arch-outcome-label">ESCALATE</text><text x="1002" y="356" class="arch-outcome-copy">Human decision required</text>
+          <text x="1002" y="334" class="arch-outcome-label">HOLD</text><text x="1002" y="356" class="arch-outcome-copy">More evidence needed</text>
         </g>
         <path d="M1079 162 V397 H884" class="arch-evidence-flow" marker-end="url(#arch-arrow-light)"/>
         <path d="M1079 269 V397" class="arch-evidence-flow"/>
@@ -177,50 +177,7 @@
 </section>
 
 
-<section class="agent-gate-section" id="agent-gate">
-  <div class="agent-gate-shell">
-    <div class="agent-gate-copy">
-      <div class="eyebrow">THE ENGINE, WORKING · INTERACTIVE DEMONSTRATION</div>
-      <h2>Put an agent action through Auctor.</h2>
-      <p>Choose a synthetic agent, give it a proposed action and watch the deterministic authority engine decide whether it is within mandate and shared exposure limits.</p>
-      <div class="agent-gate-proof"><span class="proof-icon">01</span><div><strong>Agent proposes</strong><small>A purchase request is submitted with its identity, supplier and amount.</small></div></div>
-      <div class="agent-gate-proof"><span class="proof-icon">02</span><div><strong>Auctor checks</strong><small>Mandate status, expiry, individual authority and current shared exposure.</small></div></div>
-      <div class="agent-gate-proof"><span class="proof-icon">03</span><div><strong>Decision returned</strong><small>ALLOW, DENY or HOLD, with a reason that can be inspected.</small></div></div>
-      <div class="agent-gate-note">This is a synthetic test agent calling the actual Auctor decision API. It does not execute a payment or connect to a financial institution.</div>
-    </div>
-    <div class="agent-gate-console">
-      <div class="console-top"><span><i></i> AUCTOR / ACTION GATE</span><span>TEST ENVIRONMENT</span></div>
-      <div class="console-agent">
-        <div class="console-avatar">AG</div><div><span class="console-overline">AGENT REQUEST</span><strong>Procurement agent</strong><small>Delegated purchasing · GBP</small></div><span class="console-state">READY</span>
-      </div>
-      <form id="agent-action-form" class="agent-action-form">
-        <label for="gate-agent">Agent identity</label>
-        <select id="gate-agent" name="agent_id">
-          <option value="agent-procurement-01">Procurement Agent 01 · Active mandate</option>
-          <option value="agent-procurement-02">Procurement Agent 02 · Active mandate</option>
-          <option value="agent-expired-03">Legacy Agent 03 · Revoked mandate</option>
-          <option value="unknown-agent-99">Unregistered agent · No mandate</option>
-        </select>
-        <label for="gate-supplier">Requested supplier</label>
-        <select id="gate-supplier" name="supplier">
-          <option value="Northstar Supplies">Northstar Supplies</option>
-          <option value="Apex Payments">Apex Payments</option>
-          <option value="Unapproved Supplier">Unapproved Supplier</option>
-        </select>
-        <label for="gate-amount">Proposed purchase amount</label>
-        <div class="amount-input"><span>£</span><input id="gate-amount" name="amount" type="number" min="0.01" max="1000000" step="0.01" value="1200.00" required></div>
-        <div class="console-helper">Try £1,200 with an active agent. Then try the revoked agent or increase the amount.</div>
-        <button class="agent-run-button" id="agent-run-button" type="submit">Send action to Auctor <span>→</span></button>
-      </form>
-      <div id="agent-gate-result" class="agent-gate-result" hidden aria-live="polite"></div>
-      <div class="console-bottom"><span>DETERMINISTIC ENGINE</span><span>NO MODEL CALL IN DECISION PATH</span></div>
-    </div>
-  </div>
-  <div class="copilot-bridge">
-    <div><span class="eyebrow">NEXT INTEGRATION · MICROSOFT COPILOT STUDIO</span><h3>Use the same control point with a conversational agent.</h3><p>Copilot Studio supports REST API tools and custom connectors. Auctor now exposes a separate API-key-protected demonstration endpoint for a Copilot Studio agent, using synthetic mandates and exposure data only. A production deployment would additionally require tenant-bound authority and exposure feeds, stronger identity controls, key rotation and an audited execution hand-off.</p></div>
-    <div class="copilot-bridge-links"><a href="https://raw.githubusercontent.com/jakinmade/Auctor/main/docs/copilot-studio/auctor-demo-swagger.json" target="_blank" rel="noopener noreferrer">Download Auctor API definition ↓</a><a href="https://github.com/jakinmade/Auctor/blob/main/docs/copilot-studio/README.md" target="_blank" rel="noopener noreferrer">Setup and test guide ↗</a><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/agent-extend-action-rest-api" target="_blank" rel="noopener noreferrer">Microsoft setup guidance ↗</a></div>
-  </div>
-</section>
+
 
 <section class="try-demo-section" id="try-demo">
   <div class="try-demo-inner">
@@ -360,7 +317,7 @@
       <div class="choice-block">
         <label for="snapshot-file">Agent configuration or AAR record JSON</label>
         <div class="file-drop" id="file-drop">
-          <div class="upload-symbol">↑</div><div><strong>Choose a configuration export or AAR record</strong><small>JSON only · up to 2 MB · generic snapshots or AAR CLI output records</small></div>
+          <div class="upload-symbol">↑</div><div><strong>Choose a configuration export or AAR record</strong><small>JSON only · up to 2 MB · generic snapshots, AAR records for Agentforce, or Copilot Studio records</small></div>
           <input id="snapshot-file" type="file" accept=".json,application/json" aria-label="Choose agent configuration JSON">
         </div>
         <div class="file-selected" id="file-selected" hidden></div>
@@ -398,6 +355,82 @@
   </div>
   <div class="report-wrap" id="assurance-result" hidden aria-live="polite"></div>
   <div class="seal-result" id="seal-result" hidden aria-live="polite"></div>
+</section>
+
+<section class="assurance-overview-section" id="review">
+  <div class="section-heading">
+    <div class="eyebrow">AGENT AUTHORITY REVIEW · FIXED SCOPE</div>
+    <h2>Who it is for, and what you get.</h2>
+    <p><strong>For</strong> second-line risk, internal audit and assurance teams, and the partners who build and hand over AI agents to regulated clients.</p>
+    <ol class="review-steps">
+      <li><strong>Agree scope.</strong> A set number of agents, on any platform you can export from.</li>
+      <li><strong>Assess.</strong> You minimise each export in your own browser. Auctor checks authority, scope, approvals and evidence with fixed rules.</li>
+      <li><strong>Findings pack.</strong> Each gap with the smallest safe fix, and the frameworks it relates to (OWASP, Singapore agentic AI framework, agent inventory practice).</li>
+      <li><strong>Re-check.</strong> After your owners make the fixes, Auctor assesses again and shows what was resolved.</li>
+      <li><strong>Evidence.</strong> A signed receipt per agent, plus a before-and-after comparison you can file.</li>
+    </ol>
+    <p>Founding-client reviews are open now.</p>
+    <a class="primary-link" href="mailto:john@akinmade.co.uk?subject=Agent%20Authority%20Review">Book an Agent Authority Review <span>→</span></a>
+  </div>
+</section>
+
+<section class="assessment-section" id="compare">
+  <div class="section-heading">
+    <div class="eyebrow">PROVE · BEFORE AND AFTER</div>
+    <h2>Compare two receipts.</h2>
+    <p>Load the receipt from before the fix and the receipt from after. Auctor checks both are unaltered and shows which findings were resolved, which remain and which are new. The same pair always gives the same result.</p>
+    <div class="compare-inputs">
+      <label>Before receipt (JSON) <input type="file" id="compare-before" accept="application/json,.json"></label>
+      <label>After receipt (JSON) <input type="file" id="compare-after" accept="application/json,.json"></label>
+      <button type="button" id="compare-run" class="primary-link">Compare →</button>
+    </div>
+    <div id="compare-result" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="agent-gate-section" id="agent-gate">
+  <div class="agent-gate-shell">
+    <div class="agent-gate-copy">
+      <div class="eyebrow">HOW THE ENGINE DECIDES · SYNTHETIC DEMONSTRATION</div>
+      <h2>How the engine decides.</h2>
+      <p>Choose a synthetic agent, give it a proposed action and watch the deterministic authority engine decide whether it is within mandate and shared exposure limits.</p>
+      <div class="agent-gate-proof"><span class="proof-icon">01</span><div><strong>Agent proposes</strong><small>A purchase request is submitted with its identity, supplier and amount.</small></div></div>
+      <div class="agent-gate-proof"><span class="proof-icon">02</span><div><strong>Auctor checks</strong><small>Mandate status, expiry, individual authority and current shared exposure.</small></div></div>
+      <div class="agent-gate-proof"><span class="proof-icon">03</span><div><strong>Decision returned</strong><small>ALLOW, DENY or HOLD, with a reason that can be inspected.</small></div></div>
+      <div class="agent-gate-note">This is a synthetic test agent calling the actual Auctor decision API. It does not execute a payment or connect to a financial institution.</div>
+    </div>
+    <div class="agent-gate-console">
+      <div class="console-top"><span><i></i> AUCTOR / ACTION GATE</span><span>TEST ENVIRONMENT</span></div>
+      <div class="console-agent">
+        <div class="console-avatar">AG</div><div><span class="console-overline">AGENT REQUEST</span><strong>Procurement agent</strong><small>Delegated purchasing · GBP</small></div><span class="console-state">READY</span>
+      </div>
+      <form id="agent-action-form" class="agent-action-form">
+        <label for="gate-agent">Agent identity</label>
+        <select id="gate-agent" name="agent_id">
+          <option value="agent-procurement-01">Procurement Agent 01 · Active mandate</option>
+          <option value="agent-procurement-02">Procurement Agent 02 · Active mandate</option>
+          <option value="agent-expired-03">Legacy Agent 03 · Revoked mandate</option>
+          <option value="unknown-agent-99">Unregistered agent · No mandate</option>
+        </select>
+        <label for="gate-supplier">Requested supplier</label>
+        <select id="gate-supplier" name="supplier">
+          <option value="Northstar Supplies">Northstar Supplies</option>
+          <option value="Apex Payments">Apex Payments</option>
+          <option value="Unapproved Supplier">Unapproved Supplier</option>
+        </select>
+        <label for="gate-amount">Proposed purchase amount</label>
+        <div class="amount-input"><span>£</span><input id="gate-amount" name="amount" type="number" min="0.01" max="1000000" step="0.01" value="1200.00" required></div>
+        <div class="console-helper">Try £1,200 with an active agent. Then try the revoked agent or increase the amount.</div>
+        <button class="agent-run-button" id="agent-run-button" type="submit">Send action to Auctor <span>→</span></button>
+      </form>
+      <div id="agent-gate-result" class="agent-gate-result" hidden aria-live="polite"></div>
+      <div class="console-bottom"><span>DETERMINISTIC ENGINE</span><span>NO MODEL CALL IN DECISION PATH</span></div>
+    </div>
+  </div>
+  <div class="copilot-bridge">
+    <div><span class="eyebrow">NEXT INTEGRATION · MICROSOFT COPILOT STUDIO</span><h3>Use the same control point with a conversational agent.</h3><p>Copilot Studio supports REST API tools and custom connectors. Auctor now exposes a separate API-key-protected demonstration endpoint for a Copilot Studio agent, using synthetic mandates and exposure data only. A production deployment would additionally require tenant-bound authority and exposure feeds, stronger identity controls, key rotation and an audited execution hand-off.</p></div>
+    <div class="copilot-bridge-links"><a href="https://raw.githubusercontent.com/jakinmade/Auctor/main/docs/copilot-studio/auctor-demo-swagger.json" target="_blank" rel="noopener noreferrer">Download Auctor API definition ↓</a><a href="https://github.com/jakinmade/Auctor/blob/main/docs/copilot-studio/README.md" target="_blank" rel="noopener noreferrer">Setup and test guide ↗</a><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/agent-extend-action-rest-api" target="_blank" rel="noopener noreferrer">Microsoft setup guidance ↗</a></div>
+  </div>
 </section>
 
 <section class="closing">

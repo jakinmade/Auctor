@@ -211,7 +211,7 @@ function renderFindings(report) {
     ? '<div class="positive-controls"><strong>Controls already recognised</strong>'+controls.map(x=>'<p>✓ '+safeText(x.detail)+'</p>').join("")+'</div>' : "";
   const items=findings.length ? findings.map(item=>{
     const severityName=String(item.severity||"medium").toLowerCase();
-    return '<article class="finding"><div class="finding-head"><span class="finding-severity '+severityName+'">'+safeText(severityName.toUpperCase())+'</span><span class="finding-code">'+safeText(item.rule_id)+'</span></div><h4>'+safeText(item.title)+'</h4><p>'+safeText(item.explanation)+'</p><p><strong>Potential impact:</strong> '+safeText(item.potential_impact)+'</p><div class="finding-action"><strong>Recommended correction</strong><p>'+safeText(item.recommended_correction)+'</p></div><p><strong>Verify by:</strong> '+safeText(item.verify_after_change)+'</p><div class="finding-foot">PROPOSAL ONLY · An authorised owner must approve and make the change.</div></article>';
+    return '<article class="finding"><div class="finding-head"><span class="finding-severity '+severityName+'">'+safeText(severityName.toUpperCase())+'</span><span class="finding-code">'+safeText(item.rule_id)+'</span></div><h4>'+safeText(item.title)+'</h4><p>'+safeText(item.explanation)+'</p><p><strong>Potential impact:</strong> '+safeText(item.potential_impact)+'</p><div class="finding-action"><strong>Recommended correction</strong><p>'+safeText(item.recommended_correction)+'</p></div><p><strong>Verify by:</strong> '+safeText(item.verify_after_change)+'</p>'+(item.relates_to&&item.relates_to.length?'<p class="finding-refs"><strong>Relates to:</strong> '+item.relates_to.map(safeText).join(' · ')+'</p>':'')+'<div class="finding-foot">PROPOSAL ONLY · An authorised owner must approve and make the change.</div></article>';
   }).join("") : '<article class="finding"><h4>No findings in the submitted control snapshot</h4><p>This is not a certification or a guarantee that the agent is safe. Confirm that the export was complete and current.</p></article>';
   return '<section class="findings-panel"><div class="findings-header"><div><h3>'+(report.assessment_stage==="PRE_LIVE"||report.stage==="PRE_LIVE"?"Pre-deployment readiness results":"Live-agent assessment results")+'</h3><div class="findings-meta">'+safeText(report.assessment_status)+' · '+safeText(report.evidence_status)+'</div></div><div class="findings-badges"><span class="finding-badge critical">'+severity.critical+' critical</span><span class="finding-badge high">'+severity.high+' high</span><span class="finding-badge medium">'+severity.medium+' medium</span></div></div>'+controlHtml+'<div class="findings-list">'+items+'</div></section>';
 }
@@ -559,3 +559,19 @@ if(gateForm){
     }
   });
 }
+
+// Before-and-after comparison of two receipts.
+(function(){
+  const run=document.getElementById("compare-run"); if(!run) return;
+  const read=(el)=>new Promise((res,rej)=>{const f=el.files&&el.files[0]; if(!f){rej(new Error("Choose both receipts first."));return;} const r=new FileReader(); r.onload=()=>{try{res(JSON.parse(r.result));}catch{rej(new Error("One of the files is not a valid receipt."));}}; r.readAsText(f);});
+  run.addEventListener("click",async()=>{
+    const out=document.getElementById("compare-result");
+    try{
+      const [before,after]=await Promise.all([read(document.getElementById("compare-before")),read(document.getElementById("compare-after"))]);
+      const resp=await fetch("/api/v1/seal/compare",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({before,after})});
+      const r=await resp.json(); if(!resp.ok) throw new Error(r.error||"Comparison failed.");
+      const list=(items)=>items.length?"<ul>"+items.map(i=>"<li><strong>"+safeText(i.severity.toUpperCase())+"</strong> "+safeText(i.title)+(i.count>1?" ×"+i.count:"")+" <small>"+safeText(i.explanation)+"</small></li>").join("")+"</ul>":"<p>None.</p>";
+      out.innerHTML="<p><strong>"+r.summary.resolved+" resolved · "+r.summary.still_open+" still open · "+r.summary.new+" new</strong></p>"+(r.same_environment?"":"<p>Warning: the two receipts are for different environments.</p>")+"<h4>Resolved</h4>"+list(r.resolved)+"<h4>Still open</h4>"+list(r.still_open)+"<h4>New</h4>"+list(r.new)+"<p><small>Comparison digest: <code>"+safeText(r.comparison_digest)+"</code>. "+safeText(r.limits)+"</small></p>";
+    }catch(e){out.innerHTML="<p>"+safeText(e.message)+"</p>";}
+  });
+})();

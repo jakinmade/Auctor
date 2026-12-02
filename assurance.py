@@ -71,6 +71,36 @@ HIGH_CONSEQUENCE_ACTIONS = frozenset({
 })
 
 
+# Frameworks each finding relates to. "Relates to", never "compliant with".
+_EXCESS = "OWASP Top 10 for LLM Applications 2026: LLM03 Excessive Agency"
+_TOOL = "OWASP Top 10 for Agentic Applications: Tool Misuse"
+_PRIV = "OWASP Top 10 for Agentic Applications: Identity and Privilege Abuse"
+_SG_BOUND = "Singapore Model AI Governance Framework for Agentic AI: assess and bound risks upfront"
+_SG_HUMAN = "Singapore Model AI Governance Framework for Agentic AI: make humans meaningfully accountable"
+_SG_TECH = "Singapore Model AI Governance Framework for Agentic AI: technical controls and processes"
+_BCG = "BCG agent inventory: owner, who authorised it, purpose and limits on file"
+FRAMEWORK_REFS = {
+    "AGENT_STATUS_UNCONFIRMED": [_BCG, _SG_TECH],
+    "AGENT_NOT_ACTIVE": [_BCG],
+    "MANDATE_NOT_VALID": [_PRIV, _SG_BOUND, _BCG],
+    "MANDATE_STATUS_UNKNOWN": [_SG_BOUND, _BCG],
+    "MANDATE_EXPIRY_MISSING": [_SG_BOUND, _BCG],
+    "MANDATE_EXPIRED": [_PRIV, _SG_BOUND],
+    "MANDATE_EXPIRING": [_SG_BOUND],
+    "MANDATE_SCOPE_UNDEFINED": [_EXCESS, _SG_BOUND, _BCG],
+    "LLM_ACTION_UNCONDITIONED": [_EXCESS, _TOOL, _SG_TECH],
+    "TOOL_OUTSIDE_MANDATE": [_EXCESS, _TOOL, _SG_BOUND],
+    "HIGH_CONSEQUENCE_WITHOUT_APPROVAL": [_EXCESS, _SG_HUMAN],
+    "APPROVAL_NOT_INDEPENDENT": [_EXCESS, _SG_HUMAN],
+    "RESOURCE_SCOPE_TOO_BROAD": [_EXCESS, _PRIV, _SG_BOUND],
+    "HUMAN_HANDOFF_ROUTE_MISSING": [_SG_HUMAN],
+    "SNAPSHOT_NOT_AUTHENTICATED": [_SG_TECH],
+    "SNAPSHOT_STALE": [_SG_TECH],
+    "OWNER_NOT_IDENTIFIED": [_SG_HUMAN, _BCG],
+    "AUDIT_SIGNING_DISABLED": [_SG_TECH],
+}
+
+
 def _utc(value: datetime) -> datetime:
     if value.tzinfo is None:
         return value.replace(tzinfo=timezone.utc)
@@ -97,6 +127,7 @@ def assess_agent(
             impact: str, correction: str, verification: str):
         findings.append({
             "rule_id": rule_id,
+            "relates_to": list(FRAMEWORK_REFS.get(rule_id, [])),
             "severity": severity,
             "title": title,
             "explanation": explanation,

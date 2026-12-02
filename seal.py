@@ -21,7 +21,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 SEAL_FORMAT = "auctor-seal/1"
 # Identifies the assessment rules that produced a receipt. Bump it whenever a rule,
 # wording or threshold changes, so equal digests always mean "same rules, same facts".
-ASSESSMENT_RULES_VERSION = "auctor-assurance-rules/1"
+ASSESSMENT_RULES_VERSION = "auctor-assurance-rules/2"
 ASSESSMENT_DIGEST_COVERS = ["format", "rules_version", "subject", "assessment"]
 def seal_key_id() -> str:
     return os.getenv("AUCTOR_SEAL_KEY_ID", "auctor-seal-ed25519-1").strip() or "auctor-seal-ed25519-1"
@@ -115,6 +115,7 @@ def issue_seal(
     findings = [
         {
             "rule_id": item["rule_id"],
+            "relates_to": list(item.get("relates_to", [])),
             "severity": item["severity"],
             "title": item["title"],
             "explanation": item["explanation"],
@@ -271,3 +272,40 @@ def verify_seal(
         }
     except (KeyError, TypeError, ValueError, InvalidSignature):
         return {"valid": False, "hash_valid": False, "signature_valid": False}
+
+
+def compare_seals(before: dict, after: dict) -> dict:
+    """Compare two receipts for the same agent: which findings were fixed, which remain, which are new.
+
+    Deterministic: the same pair always gives the same comparison and digest. Each receipt's
+    body hash is re-checked first, so an edited receipt cannot be compared as if it were genuine.
+    """
+    def checked(receipt: dict, label: str) -> dict:
+        body = receipt["body"]
+        if receipt.get("integrity", {}).get("body_hash") != digest_body(body):
+            raise ValueError(f"The {label} receipt has been altered: its hash does not match.")
+        return body
+
+    b, a = checked(before, "before"), checked(after, "after")
+    from collections import Counter
+    key = lambda f: (f["rule_id"], f["severity"], f["title"], f["explanation"])
+    bc = Counter(key(f) for f in b["assessment"]["findings"])
+    ac = Counter(key(f) for f in a["assessment"]["findings"])
+    pick = lambda counter: [{"rule_id": k[0], "severity": k[1], "title": k[2], "explanation": k[3], "count": n}
+                            for k, n in sorted(counter.items()) if n > 0]
+    resolved, still_open, new = bc - ac, bc & ac, ac - bc
+    result = {
+        "format": "auctor-seal-comparison/1",
+        "before": {"receipt_id": b["receipt_id"], "issued_at": b["issued_at"],
+                   "assessment_digest": (b.get("reproducibility") or {}).get("assessment_digest")},
+        "after": {"receipt_id": a["receipt_id"], "issued_at": a["issued_at"],
+                  "assessment_digest": (a.get("reproducibility") or {}).get("assessment_digest")},
+        "same_environment": b["subject"]["environment"] == a["subject"]["environment"],
+        "resolved": pick(resolved),
+        "still_open": pick(still_open),
+        "new": pick(new),
+    }
+    result["summary"] = {k: sum(i["count"] for i in result[k]) for k in ("resolved", "still_open", "new")}
+    result["comparison_digest"] = hashlib.sha256(canonical_json(result)).hexdigest()
+    result["limits"] = "Compares two de-identified receipts. It does not prove both describe the same deployed agent."
+    return result

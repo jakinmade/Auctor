@@ -347,3 +347,15 @@ class ApiTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_unknown_environment_is_assessed_not_refused():
+    """Regression: an import with no environment used to cause a server error."""
+    from fastapi.testclient import TestClient
+    from main import app
+    body = {"contract": "auctor-sanitised-snapshot/1", "assessment_stage": "live", "demo_mode": False,
+            "environment": "unknown", "agent_status": "unknown", "mandate_status": "unknown",
+            "approved_actions": [], "tools": [], "redactions": [], "dropped_field_count": 0}
+    r = TestClient(app).post("/api/v1/seal/assess", json=body)
+    assert r.status_code == 200, r.text
+    assert r.json()["body"]["subject"]["environment"] == "unknown"
